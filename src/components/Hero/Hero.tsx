@@ -5,40 +5,66 @@ import { FaCheck } from 'react-icons/fa'
 import { Sparkles } from 'lucide-react'
 import styles from './Hero.module.css'
 import { FloatingPaths } from '@/components/ui/background-paths'
-import DisplayCards from '@/components/ui/display-cards'
+import { SqueezeCarousel, type SqueezeSlide } from '@/components/ui/carousel-squeeze'
 import { GooeyText } from '@/components/ui/gooey-text-morphing'
 
-const defaultCards = [
-  {
-    icon: <Sparkles className="size-4 text-blue-300" />,
-    title: "Creative Developer",
-    description: "Building immersive digital experiences",
-    date: "Current Focus",
-    iconClassName: "text-blue-500",
-    titleClassName: "text-blue-500",
-    className:
-      "[grid-area:stack] hover:-translate-y-20 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-zinc-800 before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-[#0a0a0a]/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
-  },
-  {
-    icon: <Sparkles className="size-4 text-blue-300" />,
-    title: "Software Engineer",
-    description: "Crafting scalable architectures",
-    date: "Professional",
-    iconClassName: "text-blue-500",
-    titleClassName: "text-blue-500",
-    className:
-      "[grid-area:stack] translate-x-6 translate-y-6 sm:translate-x-8 sm:translate-y-8 md:translate-x-12 md:translate-y-10 hover:-translate-y-8 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-zinc-800 before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-[#0a0a0a]/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
-  },
-  {
-    icon: <Sparkles className="size-4 text-blue-300" />,
-    title: "UI/UX Enthusiast",
-    description: "Designing with purpose and aesthetics",
-    date: "Passion",
-    iconClassName: "text-blue-500",
-    titleClassName: "text-blue-500",
-    className:
-      "[grid-area:stack] translate-x-12 translate-y-12 sm:translate-x-16 sm:translate-y-16 md:translate-x-24 md:translate-y-20 hover:translate-y-0",
-  },
+const slides: SqueezeSlide[] = [
+    {
+        id: "frontend",
+        title: "Frontend Engineering",
+        description: "Building responsive and performant user interfaces with React, Next.js, and modern CSS.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Frontend</span>,
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop",
+        imageAlt: "Code on a screen",
+    },
+    {
+        id: "uiux",
+        title: "UI/UX Design",
+        description: "Crafting intuitive and engaging user experiences with a focus on accessibility and aesthetics.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Design</span>,
+        image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=2000&auto=format&fit=crop",
+        imageAlt: "Design wireframes and sketches",
+    },
+    {
+        id: "backend",
+        title: "Backend Architecture",
+        description: "Designing scalable APIs and robust database structures to power complex applications.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Backend</span>,
+        image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2034&auto=format&fit=crop",
+        imageAlt: "Server racks with glowing lights",
+    },
+    {
+        id: "fullstack",
+        title: "Full Stack Development",
+        description: "End-to-end application development seamlessly integrating modern frontend and backend technologies.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Full Stack</span>,
+        image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2070&auto=format&fit=crop",
+        imageAlt: "Developer setup with multiple monitors",
+    },
+    {
+        id: "cloud",
+        title: "Cloud Infrastructure",
+        description: "Deploying and maintaining highly available cloud infrastructure using AWS, Vercel, and Docker.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Cloud</span>,
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop",
+        imageAlt: "Abstract network nodes in space",
+    },
+    {
+        id: "database",
+        title: "Database Design",
+        description: "Architecting efficient and scalable database schemas using PostgreSQL, MongoDB, and Redis.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Data</span>,
+        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop",
+        imageAlt: "Data analytics on screens",
+    },
+    {
+        id: "performance",
+        title: "Performance Optimization",
+        description: "Enhancing web performance through code splitting, caching strategies, and asset optimization.",
+        overlay: <span className="text-sm font-medium tracking-tight text-white">Speed</span>,
+        image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop",
+        imageAlt: "High speed abstract light trails",
+    }
 ];
 
 export default function Hero() {
@@ -144,7 +170,18 @@ export default function Hero() {
         
         {/* Right UI Heavy Interactive Component */}
         <div className={`${styles.interactiveWrapper} fade-up delay-4 relative z-10 pointer-events-auto`}>
-          <DisplayCards cards={defaultCards} />
+          <div className="w-full h-full flex flex-col justify-center">
+            <SqueezeCarousel 
+              slides={slides} 
+              accent="#3b82f6" 
+              accentForeground="#ffffff" 
+              height="clamp(150px, 40cqi, 400px)"
+              radius={12}
+              controls={false}
+              autoplay={true}
+              interval={4000}
+            />
+          </div>
         </div>
 
       </div>

@@ -11,12 +11,25 @@
   --accent-primary: #3b82f6; /* Blueish */
   --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
   
+  /* Kinetic Nav Palette (From prompt) */
+  --color-primary: #6366f1;
+  --color-dark: #131313;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-800: #262626;
+  --size-container: 1400px;
+  --container-padding: 2em;
+  --section-padding: 4em;
+  --gap: 1.5em;
+  --cubic-default: cubic-bezier(0.65, 0.05, 0, 1);
+  
   /* Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
 
   /* Spacing & Layout */
-  --max-width: 1200px;
+  --max-width: 1920px;
   --nav-height: 80px;
 
   /* Fonts */
@@ -52,6 +65,7 @@ ul {
 
 /* Base Classes */
 .container {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 0 5%;
