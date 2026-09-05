@@ -65,7 +65,7 @@ export default function EducationTimeline() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-school-1.webp"
                 alt="Foundational Education & Schooling"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -79,7 +79,7 @@ export default function EducationTimeline() {
 
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-school-2.webp"
                 alt="Learning library and core study"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -151,7 +151,7 @@ export default function EducationTimeline() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-highschool-1.webp"
                 alt="Analytical study and mathematics"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -165,7 +165,7 @@ export default function EducationTimeline() {
 
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-highschool-2.webp"
                 alt="Analytical workspace and scientific research"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -237,7 +237,7 @@ export default function EducationTimeline() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-college-1.webp"
                 alt="Software Engineering and Modern Development Setup"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -251,7 +251,7 @@ export default function EducationTimeline() {
 
             <div className="relative overflow-hidden rounded-xl border border-white/10 group aspect-[16/10] sm:aspect-auto sm:h-44 lg:h-56">
               <Image
-                src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=800&auto=format&fit=crop"
+                src="/education/edu-college-2.webp"
                 alt="Campus Technical Collaboration"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"

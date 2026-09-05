@@ -6,43 +6,43 @@ import { SpaceParallax, type ProjectItem } from '@/components/ui/space-parallax'
 export default function Projects() {
   const parallaxImages: ZoomParallaxItem[] = [
     {
-      src: '/projects/project1.png',
+      src: '/projects/project1.webp',
       alt: 'Sphere Analytics Platform',
       title: 'Sphere Analytics',
       category: 'Data Intelligence',
     },
     {
-      src: '/projects/project2.png',
+      src: '/projects/project2.webp',
       alt: 'Velour E-Commerce Storefront',
       title: 'Velour E-Commerce',
       category: 'Full Stack & Payments',
     },
     {
-      src: '/projects/project3.png',
+      src: '/projects/project3.webp',
       alt: 'Code Annotator Developer Productivity Tool',
       title: 'Code Annotator',
       category: 'Developer Tools',
     },
     {
-      src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1280&h=720&fit=crop&q=80',
+      src: '/projects/project4.webp',
       alt: 'Real-Time Interactive Telemetry Dashboard',
       title: 'Real-Time Telemetry',
       category: 'D3 & Visualization',
     },
     {
-      src: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=1280&h=720&fit=crop&q=80',
+      src: '/projects/project5.webp',
       alt: 'Creative Web & UI Motion Systems',
       title: 'Creative UI Engineering',
       category: 'Design Systems',
     },
     {
-      src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1280&h=720&fit=crop&q=80',
+      src: '/projects/project6.webp',
       alt: 'Fintech Cloud Platform Architecture',
       title: 'Fintech Cloud Platform',
       category: 'Microservices & APIs',
     },
     {
-      src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1280&h=720&fit=crop&q=80',
+      src: '/projects/project7.webp',
       alt: 'Distributed Systems & Cloud Ops',
       title: 'Systems & Cloud Ops',
       category: 'Next.js & Edge Runtime',
@@ -55,7 +55,7 @@ export default function Projects() {
       name: 'Sphere Analytics',
       description: 'A real-time data visualization platform with interactive charts, a dark mode theme, and customizable widget layouts for business intelligence.',
       tech: ['React', 'D3.js', 'Next.js', 'Tailwind CSS'],
-      image: '/projects/project1.png',
+      image: '/projects/project1.webp',
       link: '#',
       github: '#'
     },
@@ -64,7 +64,7 @@ export default function Projects() {
       name: 'Velour E-Commerce',
       description: 'A high-performance online storefront featuring an integrated payment gateway, smooth cart functionality, and headless CMS support.',
       tech: ['Next.js', 'Stripe', 'Framer Motion', 'Sanity'],
-      image: '/projects/project2.png',
+      image: '/projects/project2.webp',
       link: '#',
       github: '#'
     },
@@ -73,7 +73,7 @@ export default function Projects() {
       name: 'Code Annotator',
       description: 'A developer productivity tool providing line-by-line code explanations via a VS Code-like interface. Features drag-and-drop file support and advanced syntax highlighting.',
       tech: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind CSS', 'Monaco Editor'],
-      image: '/projects/project3.png',
+      image: '/projects/project3.webp',
       link: '#',
       github: '#'
     }
