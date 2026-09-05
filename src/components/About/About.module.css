@@ -6,13 +6,15 @@
 .aboutGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 4rem;
-  align-items: center;
+  gap: 2.5rem;
+  align-items: stretch;
 }
 
 @media (min-width: 992px) {
   .aboutGrid {
     grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: stretch;
   }
 }
 

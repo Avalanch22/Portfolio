@@ -1,27 +1,14 @@
-"use client";
-
-import { useState, useRef, useEffect } from 'react';
-import { FaGraduationCap, FaChevronDown } from 'react-icons/fa6';
 import styles from './About.module.css';
-import { SplineScene } from '@/components/ui/splite';
-import { Spotlight } from '@/components/ui/spotlight';
+import { BlackHoleHeroSection } from '@/components/ui/black-hole';
 
 export default function About() {
-  const [showEducation, setShowEducation] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null)
-  const [listHeight, setListHeight] = useState(0)
-
-  useEffect(() => {
-    if (!listRef.current) return
-    setListHeight(showEducation ? listRef.current.scrollHeight : 0)
-  }, [showEducation])
-
   return (
     <section id="about" className={styles.aboutSection}>
       <div className="container">
         <h2 className="section-title">About <span className="gradient-text">Me</span></h2>
 
         <div className={styles.aboutGrid}>
+          {/* Left Text & Stats Content */}
           <div className={styles.aboutText}>
             <p>
               I am a passionate developer with a keen eye for design. I specialize in building robust applications that provide exceptional user experiences.
@@ -45,78 +32,35 @@ export default function About() {
             </div>
           </div>
 
-          <div className={`${styles.abstractContainer} relative flex items-center justify-center min-h-[400px] overflow-visible`}>
-            <Spotlight
-              className="-top-40 left-0 md:left-20 md:-top-20"
-              fill="white"
-            />
-            <SplineScene 
-              scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-              className="w-full h-full absolute inset-0 z-10"
-            />
-          </div>
-        </div>
-
-        <div className={styles.educationContainer}>
-          <button
-            className={`${styles.educationToggle} ${showEducation ? styles.active : ''}`}
-            onClick={() => setShowEducation(!showEducation)}
-          >
-            <span className={styles.toggleLeft}>
-              <FaGraduationCap className={styles.toggleIcon} />
-              <span>Education Journey</span>
-            </span>
-            <FaChevronDown className={`${styles.chevronIcon} ${showEducation ? styles.rotateIcon : ''}`} />
-          </button>
-
-          <div
-            className={styles.educationContent}
-            style={{ height: `${listHeight}px` }}
-          >
-            <div ref={listRef} className={`${styles.educationList} ${showEducation ? styles.expanded : ''}`}>
-              <div className={styles.educationItem}>
-                <div className={styles.eduDot}></div>
-                <div className={styles.eduLine}></div>
-                <div className={styles.eduDetails}>
-                  <h4 className={styles.eduDegree}>Bachelor of Technology , Information Technology</h4>
-                  <h5 className={styles.eduSchool}>Siliguri Institute of Technology</h5>
-                  <div className={styles.eduMeta}>
-                    <span className={styles.eduYear}>2020 - 2024</span>
-                    <span className={styles.eduScore}>CGPA: 9.18</span>
-                  </div>
-                  <p className={styles.eduDesc}>Specialized in Information Technology. Built foundational knowledge in algorithms, data structures, and software engineering principles.</p>
-                </div>
-              </div>
-              <div className={styles.educationItem}>
-                <div className={styles.eduDot}></div>
-                <div className={styles.eduLine}></div>
-                <div className={styles.eduDetails}>
-                  <h4 className={styles.eduDegree}>Higher Secondary</h4>
-                  <h5 className={styles.eduSchool}>Army Public School , Bengdubi</h5>
-                  <div className={styles.eduMeta}>
-                    <span className={styles.eduYear}>2018 - 2020</span>
-                    <span className={styles.eduScore}>Percentage: 76.5%</span>
-                  </div>
-                  <p className={styles.eduDesc}>Focused on Science and Mathematics. Developed a strong analytical mindset.</p>
-                </div>
-              </div>
-              <div className={styles.educationItem}>
-                <div className={styles.eduDot}></div>
-                <div className={styles.eduLine}></div>
-                <div className={styles.eduDetails}>
-                  <h4 className={styles.eduDegree}>Secondary School</h4>
-                  <h5 className={styles.eduSchool}>Army Public School , Bengdubi</h5>
-                  <div className={styles.eduMeta}>
-                    <span className={styles.eduYear}>2008 - 2018</span>
-                    <span className={styles.eduScore}>Percentage: 89.8%</span>
-                  </div>
-                  <p className={styles.eduDesc}>Gained fundamental knowledge across various subjects with a focus on core sciences. Built a strong base for future studies.</p>
-                </div>
-              </div>
+          {/* Right Section: Relativistic Black Hole simulation aligned with left text top and bottom */}
+          <div className="relative w-full h-[320px] sm:h-[380px] lg:h-full min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] self-stretch flex items-center justify-center overflow-hidden rounded-2xl">
+            {/* Black hole canvas with feathered edges */}
+            <div
+              className="w-full h-full relative"
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 96% 96% at 50% 50%, black 80%, rgba(0,0,0,0.6) 92%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 96% 96% at 50% 50%, black 80%, rgba(0,0,0,0.6) 92%, transparent 100%)',
+              }}
+            >
+              <BlackHoleHeroSection
+                focus={[0.5, 0.5]}
+                vignette={0.35}
+                className="w-full h-full !min-h-0"
+              />
             </div>
+
+            {/* Perimeter edge soft blur to blend seamlessly with #0a0a0a */}
+            <div
+              className="absolute inset-0 pointer-events-none z-10"
+              style={{
+                boxShadow: 'inset 0 0 35px 15px #0a0a0a',
+              }}
+            />
           </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

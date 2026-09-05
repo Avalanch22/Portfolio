@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 :root {
+  /* Standard Tokens */
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+
   /* Color Palette */
   --bg-primary: #0a0a0a;
   --bg-secondary: #111111;

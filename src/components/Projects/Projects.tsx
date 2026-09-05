@@ -1,11 +1,55 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa'
-import styles from './Projects.module.css'
-import ScrollExpandMedia from '@/components/ui/scroll-expansion-hero'
+'use client';
+
+import { ZoomParallax, type ZoomParallaxItem } from '@/components/ui/zoom-parallax';
+import { SpaceParallax, type ProjectItem } from '@/components/ui/space-parallax';
 
 export default function Projects() {
-  const projectsData = [
+  const parallaxImages: ZoomParallaxItem[] = [
+    {
+      src: '/projects/project1.png',
+      alt: 'Sphere Analytics Platform',
+      title: 'Sphere Analytics',
+      category: 'Data Intelligence',
+    },
+    {
+      src: '/projects/project2.png',
+      alt: 'Velour E-Commerce Storefront',
+      title: 'Velour E-Commerce',
+      category: 'Full Stack & Payments',
+    },
+    {
+      src: '/projects/project3.png',
+      alt: 'Code Annotator Developer Productivity Tool',
+      title: 'Code Annotator',
+      category: 'Developer Tools',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1280&h=720&fit=crop&q=80',
+      alt: 'Real-Time Interactive Telemetry Dashboard',
+      title: 'Real-Time Telemetry',
+      category: 'D3 & Visualization',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=1280&h=720&fit=crop&q=80',
+      alt: 'Creative Web & UI Motion Systems',
+      title: 'Creative UI Engineering',
+      category: 'Design Systems',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1280&h=720&fit=crop&q=80',
+      alt: 'Fintech Cloud Platform Architecture',
+      title: 'Fintech Cloud Platform',
+      category: 'Microservices & APIs',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1280&h=720&fit=crop&q=80',
+      alt: 'Distributed Systems & Cloud Ops',
+      title: 'Systems & Cloud Ops',
+      category: 'Next.js & Edge Runtime',
+    },
+  ];
+
+  const projectsData: ProjectItem[] = [
     {
       id: 1,
       name: 'Sphere Analytics',
@@ -33,49 +77,23 @@ export default function Projects() {
       link: '#',
       github: '#'
     }
-  ]
+  ];
 
   return (
     <section id="projects" className="w-full bg-[#0a0a0a]">
-      <div className="container py-20 text-center">
+      {/* Section Header */}
+      <div className="container pt-20 pb-8 text-center">
         <h2 className="section-title">Featured <span className="gradient-text">Projects</span></h2>
+        <p className="text-neutral-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed -mt-4 md:-mt-6">
+          Explore a 3D visual journey through my latest builds, followed by interactive deep dives into production architecture.
+        </p>
       </div>
 
-      {projectsData.map((project, index) => (
-        <ScrollExpandMedia
-          key={project.id}
-          mediaType="image"
-          mediaSrc={project.image}
-          title={project.name}
-          textBlend={false}
-        >
-          <div className="max-w-4xl mx-auto flex flex-col items-center text-center px-4">
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6">{project.name}</h3>
-            <p className="text-base sm:text-lg md:text-2xl text-zinc-300 mb-6 sm:mb-8 max-w-3xl leading-relaxed">
-              {project.description}
-            </p>
+      {/* 1. 3D Zoom Parallax Gallery */}
+      <ZoomParallax images={parallaxImages} />
 
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
-              {project.tech.map((tech, idx) => (
-                <span key={idx} className="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base rounded-full bg-white/10 text-white backdrop-blur-md border border-white/20">
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4 sm:gap-6 w-full mt-2 sm:mt-4">
-              <Link href={project.link} className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3 sm:px-8 sm:py-4 bg-white text-black rounded-full font-bold hover:scale-105 transition-transform">
-                <span>View Project</span>
-                <FaExternalLinkAlt />
-              </Link>
-              <Link href={project.github} className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3 sm:px-8 sm:py-4 bg-white/10 text-white rounded-full font-bold border border-white/30 hover:bg-white/20 transition-colors">
-                <span>Source Code</span>
-                <FaGithub size={20} />
-              </Link>
-            </div>
-          </div>
-        </ScrollExpandMedia>
-      ))}
+      {/* 2. Space Parallax Showcase for the 3 Actual Projects */}
+      <SpaceParallax projects={projectsData} />
     </section>
-  )
+  );
 }
