@@ -3,6 +3,7 @@ import { Inter, Syncopate } from 'next/font/google'
 import Navbar from '@/components/Navbar/Navbar'
 import Footer from '@/components/Footer/Footer'
 import RouteWarmup from '@/components/RouteWarmup'
+import RouteTransitionCurtain from '@/components/ui/route-transition-curtain'
 import './globals.css'
 
 const inter = Inter({
@@ -38,6 +39,7 @@ export default function RootLayout({
     <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body className={`${inter.variable} ${syncopate.variable}`}>
         <RouteWarmup />
+        <RouteTransitionCurtain />
         <Navbar />
         {children}
         <Footer />

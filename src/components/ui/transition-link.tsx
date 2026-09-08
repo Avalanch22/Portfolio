@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { startPageTransition } from './route-transition-curtain';
 
 export interface TransitionLinkProps
   extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'onClick' | 'children'> {
@@ -99,16 +100,24 @@ export function TransitionLink({
           targetPath === currentPath ||
           (targetPath === '/' && currentPath === '/');
 
-        if (isCurrentPage && targetHash) {
-          e.preventDefault();
-          const elem = document.getElementById(targetHash);
-          if (elem) {
-            elem.scrollIntoView({ behavior: 'smooth' });
-            history.replaceState(null, '', `${currentPath}#${targetHash}`);
+        if (isCurrentPage) {
+          if (targetHash) {
+            e.preventDefault();
+            const elem = document.getElementById(targetHash);
+            if (elem) {
+              elem.scrollIntoView({ behavior: 'smooth' });
+              history.replaceState(null, '', `${currentPath}#${targetHash}`);
+              return;
+            }
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
         }
       }
+
+      // Trigger the hardware-accelerated GPU transition curtain
+      startPageTransition(href);
 
       // Show immediate button visual feedback without stalling the Next.js router
       setIsNavigating(true);

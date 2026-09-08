@@ -51,16 +51,16 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full h-20 z-[1000] pointer-events-none transition-all duration-300">
-      {/* Seamless background with subtle blur and gentle bottom fade into the hero */}
+    <header className="fixed -top-1 left-0 w-full h-[84px] z-[1000] pointer-events-none transition-all duration-300">
+      {/* Seamless background with subtle blur, overshooting top edge to eliminate any subpixel gap */}
       <div
-        className="absolute inset-0 h-[100px] pointer-events-none"
+        className="absolute -top-10 left-0 right-0 h-[150px] pointer-events-none"
         style={{
-          background: 'linear-gradient(to bottom, rgba(10, 10, 10, 0.8) 0%, rgba(10, 10, 10, 0.35) 65%, transparent 100%)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          maskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)'
+          background: 'linear-gradient(to bottom, #0a0a0a 0%, #0a0a0a 50px, rgba(10, 10, 10, 0.85) 90px, rgba(10, 10, 10, 0.3) 120px, transparent 100%)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          maskImage: 'linear-gradient(to bottom, black 0%, black 80px, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80px, transparent 100%)'
         }}
       />
 
