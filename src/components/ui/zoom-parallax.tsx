@@ -85,6 +85,7 @@ export function ZoomParallax({ images, className = '' }: ZoomParallaxProps) {
                   src={src || '/placeholder.svg'}
                   alt={alt || `Parallax project ${index + 1}`}
                   fill
+                  unoptimized
                   sizes="(max-width: 768px) 50vw, 35vw"
                   className="h-full w-full object-cover"
                 />

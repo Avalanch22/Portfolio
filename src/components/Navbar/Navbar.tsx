@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { User, GraduationCap, Code, FolderGit2, Mail } from 'lucide-react';
 import { CircleMenu, CircleMenuItem } from '@/components/ui/circle-menu';
 
@@ -34,10 +35,19 @@ const navItems: CircleMenuItem[] = [
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
+
+  // Hide Navbar completely on project details pages
+  if (pathname?.startsWith('/projects')) {
+    return null;
+  }
+
   const handleScrollToTop = (e: React.MouseEvent) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    history.replaceState(null, '', window.location.pathname);
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      history.replaceState(null, '', window.location.pathname);
+    }
   };
 
   return (

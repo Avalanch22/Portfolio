@@ -16,15 +16,9 @@
   position: relative;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .skillsGrid {
     grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 992px) {
-  .skillsGrid {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -169,60 +163,85 @@
 /* Floating Popover UI */
 .popoverContent {
   position: fixed;
-  background: rgba(15, 15, 15, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 1.5rem;
-  width: 320px;
-  transform: translateX(-50%) scale(0.9);
+  background: rgba(10, 12, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  width: 340px;
+  transform: translateX(-50%) scale(0.95);
   opacity: 0;
-  animation: popoverAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  animation: popoverAnim 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 30px rgba(59, 130, 246, 0.2);
   z-index: 9999;
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   transform-origin: center top;
+  pointer-events: none;
 }
 
 .popoverHeader {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .popoverIconBg {
-  width: 45px;
-  height: 45px;
+  width: 46px;
+  height: 46px;
   background: rgba(59, 130, 246, 0.15);
   border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
+  flex-shrink: 0;
 }
 
 .popoverIcon {
-  font-size: 1.8rem;
-  color: var(--text-primary);
+  font-size: 1.75rem;
   display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popoverTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .popoverTitle {
   font-family: var(--font-syncopate);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
+  line-height: 1.2;
+}
+
+.popoverBadge {
+  font-size: 0.65rem;
+  font-family: var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 0.15rem;
 }
 
 .popoverDesc {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.55;
   margin: 0;
 }
 

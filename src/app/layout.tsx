@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, Syncopate } from 'next/font/google'
 import Navbar from '@/components/Navbar/Navbar'
 import Footer from '@/components/Footer/Footer'
+import RouteWarmup from '@/components/RouteWarmup'
 import './globals.css'
 
 const inter = Inter({
@@ -34,8 +35,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body className={`${inter.variable} ${syncopate.variable}`}>
+        <RouteWarmup />
         <Navbar />
         {children}
         <Footer />

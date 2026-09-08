@@ -2,9 +2,25 @@
 
 import { useState } from 'react'
 import { FaCheck } from 'react-icons/fa'
+import dynamic from 'next/dynamic'
 import styles from './Hero.module.css'
-import AnimatedGradient from '@/components/ui/animated-gradient'
 import { HandwritingText } from '@/components/ui/handwriting-text'
+
+const AnimatedGradient = dynamic(
+  () => import('@/components/ui/animated-gradient'),
+  {
+    ssr: false,
+    loading: () => (
+      <div 
+        className="absolute inset-0 bg-gradient-to-br from-blue-950/20 via-[#0a0a0a] to-purple-950/20 pointer-events-none" 
+        style={{ zIndex: 0 }}
+      />
+    ),
+  }
+)
+
+const GRADIENT_CONFIG = { preset: "Prism" as const, speed: 25 };
+const NOISE_CONFIG = { opacity: 0.08, scale: 1.2 };
 
 export default function Hero() {
   const [downloadState, setDownloadState] = useState<'idle' | 'animating' | 'downloaded'>('idle')
@@ -26,8 +42,8 @@ export default function Hero() {
     <section id="hero" className={`${styles.heroSection} relative`}>
       {/* Animated WebGL Gradient Background */}
       <AnimatedGradient 
-        config={{ preset: "Prism", speed: 25 }} 
-        noise={{ opacity: 0.08, scale: 1.2 }}
+        config={GRADIENT_CONFIG} 
+        noise={NOISE_CONFIG}
         style={{ zIndex: 0 }}
         className="opacity-75"
       />

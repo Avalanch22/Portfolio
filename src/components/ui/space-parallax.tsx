@@ -10,17 +10,27 @@ import {
 } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import TransitionLink, { LoadingSpinner } from '@/components/ui/transition-link';
 import { FiArrowRight, FiExternalLink, FiCode, FiZap, FiCheckCircle } from 'react-icons/fi';
 import { FaGithub } from 'react-icons/fa';
 
+export interface ProjectBadge {
+  icon?: React.ReactNode;
+  text: string;
+  border?: string;
+  glow?: string;
+}
+
 export interface ProjectItem {
   id: number | string;
+  slug: string;
   name: string;
   description: string;
   tech: string[];
   image: string;
   link: string;
   github: string;
+  badge?: ProjectBadge;
 }
 
 export interface SpaceParallaxProps {
@@ -45,36 +55,6 @@ export function SpaceParallax({ projects }: SpaceParallaxProps) {
             />
           ))}
         </div>
-
-        {/* Project Directory Section */}
-        <div id="project-directory" className="mt-36 pt-16 border-t border-white/10 relative">
-          <motion.div
-            initial={{ y: 32, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            transition={{ ease: 'easeInOut', duration: 0.6 }}
-            viewport={{ once: true }}
-            className="mb-14 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-4"
-          >
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-blue-400 font-semibold flex items-center gap-2 justify-center md:justify-start">
-                <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
-                Comprehensive Index
-              </span>
-              <h3 className="text-2xl sm:text-4xl lg:text-5xl font-bold uppercase text-white font-syncopate mt-2">
-                Project <span className="gradient-text">Directory</span>
-              </h3>
-            </div>
-            <p className="text-neutral-400 text-xs sm:text-sm max-w-md text-center md:text-right">
-              Live engineering deployments with source code repositories and technical architecture specifications.
-            </p>
-          </motion.div>
-
-          <div className="space-y-4">
-            {projects.map((project, idx) => (
-              <ProjectDirectoryRow key={project.id} project={project} index={idx} />
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -82,22 +62,22 @@ export function SpaceParallax({ projects }: SpaceParallaxProps) {
 
 const floatingBadges = [
   {
-    icon: <FiZap className="text-blue-400" />,
-    text: 'Real-Time D3 Engine • 60 FPS',
-    border: 'border-blue-500/40',
-    glow: 'bg-blue-500/20',
+    icon: <FiCode className="text-amber-400" />,
+    text: 'Monaco Editor • TipTap Engine',
+    border: 'border-amber-500/40',
+    glow: 'bg-amber-500/20',
+  },
+  {
+    icon: <FiZap className="text-emerald-400" />,
+    text: 'XGBoost Regressor • NGT Ban Logic',
+    border: 'border-emerald-500/40',
+    glow: 'bg-emerald-500/20',
   },
   {
     icon: <FiCheckCircle className="text-purple-400" />,
-    text: 'Stripe Payments • Sanity CMS',
+    text: 'FastAPI • 5 ML Classifiers • NLTK',
     border: 'border-purple-500/40',
     glow: 'bg-purple-500/20',
-  },
-  {
-    icon: <FiCode className="text-cyan-400" />,
-    text: 'Monaco AST • VS Code Core',
-    border: 'border-cyan-500/40',
-    glow: 'bg-cyan-500/20',
   },
 ];
 
@@ -154,7 +134,13 @@ const AnimatedProjectCard = ({
   };
 
   const isOdd = index % 2 === 1;
-  const badgeData = floatingBadges[index % floatingBadges.length];
+  const defaultBadge = floatingBadges[index % floatingBadges.length];
+  const badgeData = {
+    icon: project.badge?.icon ?? defaultBadge.icon,
+    text: project.badge?.text ?? defaultBadge.text,
+    border: project.badge?.border ?? defaultBadge.border,
+    glow: project.badge?.glow ?? defaultBadge.glow,
+  };
 
   return (
     <motion.div
@@ -347,17 +333,25 @@ const AnimatedProjectCard = ({
 
           {/* Animated Action Buttons */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href={project.link}
+            <TransitionLink
+              href={`/projects/${project.slug}`}
+              loadingContent={
+                <span className="flex items-center gap-2.5">
+                  <LoadingSpinner className="w-4 h-4 text-white" />
+                  <span>Loading Project...</span>
+                </span>
+              }
               className="relative group/btn overflow-hidden flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 text-white font-semibold text-sm shadow-[0_0_25px_rgba(59,130,246,0.5)] hover:shadow-[0_0_35px_rgba(59,130,246,0.85)] hover:scale-[1.03] transition-all duration-300"
             >
               <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-              <span>Live Demo</span>
+              <span>About Project</span>
               <FiArrowRight className="text-base group-hover/btn:translate-x-1.5 transition-transform duration-300" />
-            </Link>
+            </TransitionLink>
 
             <Link
               href={project.github}
+              target={project.github.startsWith('http') ? '_blank' : undefined}
+              rel={project.github.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="group/code flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/40 text-neutral-200 hover:text-white font-semibold text-sm transition-all duration-300 backdrop-blur-md hover:scale-[1.03]"
             >
               <FaGithub className="text-base group-hover/code:rotate-12 transition-transform duration-300" />
@@ -365,73 +359,6 @@ const AnimatedProjectCard = ({
             </Link>
           </div>
         </motion.div>
-      </div>
-    </motion.div>
-  );
-};
-
-const ProjectDirectoryRow = ({
-  project,
-  index,
-}: {
-  project: ProjectItem;
-  index: number;
-}) => {
-  return (
-    <motion.div
-      initial={{ y: 20, opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      transition={{ ease: 'easeInOut', duration: 0.5, delay: index * 0.08 }}
-      viewport={{ once: true }}
-      className="group relative rounded-2xl border border-white/10 bg-neutral-950/40 hover:bg-neutral-900/60 p-6 md:p-8 transition-all duration-300 hover:border-blue-500/40 hover:shadow-[0_10px_30px_rgba(59,130,246,0.1)] flex flex-col md:flex-row md:items-center justify-between gap-6"
-    >
-      {/* Left blue accent indicator on hover */}
-      <div className="absolute left-0 top-3 bottom-3 w-1 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-r opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-[0_0_12px_rgba(59,130,246,0.8)]" />
-
-      <div className="flex-1">
-        <div className="flex flex-wrap items-center gap-3 mb-2.5">
-          <span className="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded border border-blue-500/20">
-            0{index + 1}
-          </span>
-          <h4 className="text-xl md:text-2xl font-bold text-white group-hover:text-blue-400 transition-colors group-hover:translate-x-1 duration-300">
-            {project.name}
-          </h4>
-          <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-medium flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            Verified
-          </span>
-        </div>
-
-        <p className="text-sm text-neutral-400 max-w-2xl leading-relaxed mb-4">
-          {project.description}
-        </p>
-
-        <div className="flex flex-wrap gap-2">
-          {project.tech.map((tech) => (
-            <span
-              key={tech}
-              className="text-xs px-2.5 py-0.5 rounded-md bg-white/5 text-neutral-300 border border-white/10 font-mono"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0 pt-2 md:pt-0">
-        <Link
-          href={project.github}
-          className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-medium text-neutral-300 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 transition-colors"
-        >
-          <FaGithub className="text-sm" /> CODE
-        </Link>
-        <Link
-          href={project.link}
-          className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_20px_rgba(37,99,235,0.7)] transition-all"
-        >
-          <span>EXPLORE</span>
-          <FiArrowRight className="text-sm group-hover:translate-x-1 transition-transform" />
-        </Link>
       </div>
     </motion.div>
   );

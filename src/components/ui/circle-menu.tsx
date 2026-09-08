@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 const CONSTANTS = {
   itemSize: 44,
@@ -371,18 +372,24 @@ const CircleMenu = ({
     }
   };
 
+  const router = useRouter();
+
   const handleItemClick = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
     e.stopPropagation();
+    setIsOpen(false);
     if (href.startsWith('#')) {
       const targetId = href.substring(1);
       const elem = document.getElementById(targetId);
       if (elem) {
         elem.scrollIntoView({ behavior: 'smooth' });
         history.replaceState(null, '', window.location.pathname);
+      } else {
+        router.push(`/${href}`);
       }
+    } else {
+      router.push(href);
     }
-    setIsOpen(false);
   };
 
   return (

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FaCheck } from "react-icons/fa";
@@ -190,7 +191,7 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
           element.removeEventListener("mousemove", handleMouseMove as any);
           element.removeEventListener("mouseleave", handleMouseLeave);
         };
-      }, element);
+      });
 
       return () => ctx.revert();
     },[]);
@@ -226,6 +227,13 @@ const MarqueeItem = () => (
 );
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // Hide Footer on project details pages
+  if (pathname?.startsWith('/projects')) {
+    return null;
+  }
+
   const wrapperRef = useRef<HTMLDivElement>(null);
   const giantTextRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -315,7 +323,7 @@ export default function Footer() {
           },
         }
       );
-    }, wrapperRef);
+    });
 
     return () => ctx.revert();
   },[]);

@@ -2,26 +2,27 @@
 
 import { ZoomParallax, type ZoomParallaxItem } from '@/components/ui/zoom-parallax';
 import { SpaceParallax, type ProjectItem } from '@/components/ui/space-parallax';
+import { FiCode, FiZap, FiCheckCircle } from 'react-icons/fi';
 
 export default function Projects() {
   const parallaxImages: ZoomParallaxItem[] = [
     {
-      src: '/projects/project1.webp',
-      alt: 'Sphere Analytics Platform',
-      title: 'Sphere Analytics',
-      category: 'Data Intelligence',
-    },
-    {
-      src: '/projects/project2.webp',
-      alt: 'Velour E-Commerce Storefront',
-      title: 'Velour E-Commerce',
-      category: 'Full Stack & Payments',
-    },
-    {
-      src: '/projects/project3.webp',
-      alt: 'Code Annotator Developer Productivity Tool',
+      src: '/projects/code-annotator.webp',
+      alt: 'Code Annotator Developer Productivity Platform',
       title: 'Code Annotator',
-      category: 'Developer Tools',
+      category: 'Developer Productivity',
+    },
+    {
+      src: '/projects/the-delhi-effect.webp',
+      alt: 'The Delhi Effect - Predictive Valuation & NGT Ban Intelligence',
+      title: 'The Delhi Effect',
+      category: 'ML & Regulatory Analytics',
+    },
+    {
+      src: '/projects/sentiscope.webp',
+      alt: 'SentiScope Sentiment Intelligence & Model Benchmarking Platform',
+      title: 'SentiScope',
+      category: 'NLP & Machine Learning',
     },
     {
       src: '/projects/project4.webp',
@@ -52,31 +53,55 @@ export default function Projects() {
   const projectsData: ProjectItem[] = [
     {
       id: 1,
-      name: 'Sphere Analytics',
-      description: 'A real-time data visualization platform with interactive charts, a dark mode theme, and customizable widget layouts for business intelligence.',
-      tech: ['React', 'D3.js', 'Next.js', 'Tailwind CSS'],
-      image: '/projects/project1.webp',
-      link: '#',
-      github: '#'
+      slug: 'code-annotator',
+      name: 'Code Annotator',
+      description:
+        'A specialized developer productivity platform combining the Monaco Editor (VS Code engine) with a block-aligned TipTap rich-text annotation system. Features bidirectional scroll synchronization, coordinate-mapped line highlights, conflict/overlap resolution, and transactional PostgreSQL persistence via Prisma 7.',
+      tech: ['Next.js 16', 'React 19', 'Monaco Editor', 'TipTap (ProseMirror)', 'TypeScript', 'Prisma 7', 'PostgreSQL (JSONB)', 'Tailwind CSS v4'],
+      image: '/projects/code-annotator.webp',
+      link: 'https://github.com/Avalanch22/code_annotator.git',
+      github: 'https://github.com/Avalanch22/code_annotator.git',
+      badge: {
+        icon: <FiCode className="text-amber-400" />,
+        text: 'Monaco Editor • TipTap Engine',
+        border: 'border-amber-500/40',
+        glow: 'bg-amber-500/20',
+      },
     },
     {
       id: 2,
-      name: 'Velour E-Commerce',
-      description: 'A high-performance online storefront featuring an integrated payment gateway, smooth cart functionality, and headless CMS support.',
-      tech: ['Next.js', 'Stripe', 'Framer Motion', 'Sanity'],
-      image: '/projects/project2.webp',
-      link: '#',
-      github: '#'
+      slug: 'the-delhi-effect',
+      name: 'The Delhi Effect',
+      description:
+        'An end-to-end machine learning platform predicting used car valuations across Indian markets while modeling regulatory depreciation cliffs under the National Green Tribunal (NGT) 10-year diesel / 15-year petrol vehicle ban in Delhi NCR. Features automated feature engineering, scrap classification, and an optimized XGBoost gradient-boosted regression engine.',
+      tech: ['Python', 'XGBoost', 'Scikit-Learn', 'Streamlit', 'Pandas', 'SHAP', 'NumPy', 'Joblib'],
+      image: '/projects/the-delhi-effect.webp',
+      link: 'https://github.com/Avalanch22/The-Delhi-Effect.git',
+      github: 'https://github.com/Avalanch22/The-Delhi-Effect.git',
+      badge: {
+        icon: <FiZap className="text-emerald-400" />,
+        text: 'XGBoost Regressor • NGT Ban Logic',
+        border: 'border-emerald-500/40',
+        glow: 'bg-emerald-500/20',
+      },
     },
     {
       id: 3,
-      name: 'Code Annotator',
-      description: 'A developer productivity tool providing line-by-line code explanations via a VS Code-like interface. Features drag-and-drop file support and advanced syntax highlighting.',
-      tech: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind CSS', 'Monaco Editor'],
-      image: '/projects/project3.webp',
-      link: '#',
-      github: '#'
-    }
+      slug: 'sentiscope',
+      name: 'SentiScope',
+      description:
+        'A full-stack NLP sentiment classification platform evaluating 50,000 IMDB reviews with real-time text inference and interactive model benchmarking. Combines a high-throughput FastAPI backend with a reactive React 18 dashboard to compare 5 classical classifiers (Linear SVC, Logistic Regression, Naive Bayes, Random Forest, Decision Tree) across precision, recall, and confusion matrices.',
+      tech: ['React 18', 'FastAPI', 'Python', 'Scikit-Learn', 'NLTK', 'Recharts', 'Vite', 'Uvicorn'],
+      image: '/projects/sentiscope.webp',
+      link: 'https://github.com/Avalanch22/Sentimental_analysis.git',
+      github: 'https://github.com/Avalanch22/Sentimental_analysis.git',
+      badge: {
+        icon: <FiCheckCircle className="text-purple-400" />,
+        text: 'FastAPI • 5 ML Classifiers • NLTK',
+        border: 'border-purple-500/40',
+        glow: 'bg-purple-500/20',
+      },
+    },
   ];
 
   return (

@@ -1,5 +1,19 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import styles from './About.module.css';
-import { BlackHoleHeroSection } from '@/components/ui/black-hole';
+
+const BlackHoleHeroSection = dynamic(
+  () => import('@/components/ui/black-hole').then((mod) => mod.BlackHoleHeroSection),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center bg-black/30 rounded-2xl">
+        <div className="w-24 h-24 rounded-full border border-blue-500/20 animate-pulse" />
+      </div>
+    ),
+  }
+);
 
 export default function About() {
   return (
