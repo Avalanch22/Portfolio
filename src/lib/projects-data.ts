@@ -4,6 +4,8 @@ export interface ProjectArchitectureSection {
   points: string[];
 }
 
+export type ProjectBadgeIcon = 'Code' | 'Zap' | 'CheckCircle';
+
 export interface ProjectDetail {
   slug: string;
   id: number;
@@ -13,11 +15,26 @@ export interface ProjectDetail {
   heroImage: string;
   github: string;
   accentColor: {
+    /** Raw colour for inline styles (e.g. the page-transition curtain). */
+    hex: string;
     text: string;
     border: string;
     glow: string;
     bg: string;
     gradient: string;
+  };
+  /** Content for the home-page showcase card and zoom-parallax gallery. */
+  card: {
+    galleryCategory: string;
+    imageAlt: string;
+    description: string;
+    tech: string[];
+    badge: {
+      iconName: ProjectBadgeIcon;
+      text: string;
+      /** Background class behind the badge icon. */
+      iconBg: string;
+    };
   };
   summary: string;
   valueProposition: string;
@@ -33,10 +50,9 @@ export interface ProjectDetail {
     technologies: string[];
   }[];
   architecture: ProjectArchitectureSection[];
-  spiralItems: {
+  /** Step-by-step walkthrough shown in the "How it works" section. */
+  milestones: {
     id: string;
-    src: string;
-    alt: string;
     title: string;
     badge: string;
     description: string;
@@ -55,11 +71,20 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
     heroImage: '/projects/code-annotator.webp',
     github: 'https://github.com/Avalanch22/code_annotator.git',
     accentColor: {
+      hex: '#f59e0b',
       text: 'text-amber-400',
       border: 'border-amber-500/40',
       glow: 'shadow-[0_0_30px_rgba(245,158,11,0.3)]',
       bg: 'bg-amber-500/10',
       gradient: 'from-amber-500 to-yellow-600',
+    },
+    card: {
+      galleryCategory: 'Developer Productivity',
+      imageAlt: 'Code Annotator Developer Productivity Platform',
+      description:
+        'A specialized developer productivity platform combining the Monaco Editor (VS Code engine) with a block-aligned TipTap rich-text annotation system. Features bidirectional scroll synchronization, coordinate-mapped line highlights, conflict/overlap resolution, and transactional PostgreSQL persistence via Prisma 7.',
+      tech: ['Next.js 16', 'React 19', 'Monaco Editor', 'TipTap (ProseMirror)', 'TypeScript', 'Prisma 7', 'PostgreSQL (JSONB)', 'Tailwind CSS v4'],
+      badge: { iconName: 'Code', text: 'Monaco Editor • TipTap Engine', iconBg: 'bg-amber-500/20' },
     },
     summary:
       'Code Annotator bridges the fundamental disconnect between source code and technical documentation by pairing the Monaco Editor with a contextual, block-aligned TipTap rich-text annotation engine. Users can highlight precise line ranges and compose rich-text notes directly alongside target code.',
@@ -155,11 +180,9 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
         ],
       },
     ],
-    spiralItems: [
+    milestones: [
       {
         id: 'ca-1',
-        src: '/projects/code-annotator.webp',
-        alt: 'Monaco Editor Dual-Pane Workspace',
         title: 'Monaco Code Workspace & Coordinate Mapping',
         badge: 'Line Highlighting',
         description:
@@ -173,8 +196,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ca-2',
-        src: '/projects/code-annotator.webp',
-        alt: 'TipTap Rich-Text Annotation Cards',
         title: 'TipTap Rich-Text Annotation Engine',
         badge: 'ProseMirror AST',
         description:
@@ -188,8 +209,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ca-3',
-        src: '/projects/code-annotator.webp',
-        alt: 'Bidirectional Scroll Synchronization',
         title: 'Bidirectional Mutex Scroll Sync',
         badge: 'Zero Latency',
         description:
@@ -203,8 +222,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ca-4',
-        src: '/projects/code-annotator.webp',
-        alt: 'Range Conflict Resolution Engine',
         title: 'Range Collision & Overlap Resolution Engine',
         badge: 'Conflict Detection',
         description:
@@ -218,8 +235,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ca-5',
-        src: '/projects/code-annotator.webp',
-        alt: 'Global File-Level Notes Drawer',
         title: 'Global Architecture & Overview Drawer',
         badge: 'File-Level Notes',
         description:
@@ -233,8 +248,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ca-6',
-        src: '/projects/code-annotator.webp',
-        alt: 'Prisma 7 & PostgreSQL Architecture',
         title: 'Prisma 7 Driver Adapter & Native JSONB',
         badge: 'Native JSONB',
         description:
@@ -258,11 +271,20 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
     heroImage: '/projects/the-delhi-effect.webp',
     github: 'https://github.com/Avalanch22/The-Delhi-Effect.git',
     accentColor: {
+      hex: '#10b981',
       text: 'text-emerald-400',
       border: 'border-emerald-500/40',
       glow: 'shadow-[0_0_30px_rgba(16,185,129,0.3)]',
       bg: 'bg-emerald-500/10',
       gradient: 'from-emerald-500 to-teal-600',
+    },
+    card: {
+      galleryCategory: 'ML & Regulatory Analytics',
+      imageAlt: 'The Delhi Effect - Predictive Valuation & NGT Ban Intelligence',
+      description:
+        'An end-to-end machine learning platform predicting used car valuations across Indian markets while modeling regulatory depreciation cliffs under the National Green Tribunal (NGT) 10-year diesel / 15-year petrol vehicle ban in Delhi NCR. Features automated feature engineering, scrap classification, and an optimized XGBoost gradient-boosted regression engine.',
+      tech: ['Python', 'XGBoost', 'Scikit-Learn', 'Streamlit', 'Pandas', 'SHAP', 'NumPy', 'Joblib'],
+      badge: { iconName: 'Zap', text: 'XGBoost Regressor • NGT Ban Logic', iconBg: 'bg-emerald-500/20' },
     },
     summary:
       'The Delhi Effect (Price Dekho) is an end-to-end Machine Learning web application that predicts used car market valuations across India while explicitly modeling the statutory financial and lifespan implications of the National Green Tribunal (NGT) 10-year diesel / 15-year petrol vehicle ban in Delhi NCR.',
@@ -358,11 +380,9 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
         ],
       },
     ],
-    spiralItems: [
+    milestones: [
       {
         id: 'de-1',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'Price Dekho Valuation Dashboard',
         title: 'Predictive Valuation Engine & Market Price',
         badge: 'XGBoost ML',
         description:
@@ -376,8 +396,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'de-2',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'NGT Diesel Ban Early Warning Indicator',
         title: 'NGT Statutory 10/15 Year Ban Intelligence',
         badge: 'Statutory Compliance',
         description:
@@ -391,8 +409,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'de-3',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'SHAP Feature Importance & Attribution',
         title: 'SHAP Feature Importance & Explainable AI',
         badge: 'SHAP Attribution',
         description:
@@ -406,8 +422,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'de-4',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'Make-to-Model Hierarchical Catalog',
         title: 'Make-to-Model Cascading Hierarchy',
         badge: '1,965 Trims',
         description:
@@ -421,8 +435,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'de-5',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'RTO Jurisdiction & State Code Mapping',
         title: 'Regional RTO Jurisdiction & Geo-Mapping',
         badge: '19 Indian States',
         description:
@@ -436,8 +448,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'de-6',
-        src: '/projects/the-delhi-effect.webp',
-        alt: 'Scrap Classification & Impound Detection',
         title: 'End-of-Life Scrap Classification & Warning',
         badge: 'Zero Resale Value',
         description:
@@ -461,11 +471,20 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
     heroImage: '/projects/sentiscope.webp',
     github: 'https://github.com/Avalanch22/Sentimental_analysis.git',
     accentColor: {
+      hex: '#a855f7',
       text: 'text-purple-400',
       border: 'border-purple-500/40',
       glow: 'shadow-[0_0_30px_rgba(168,85,247,0.3)]',
       bg: 'bg-purple-500/10',
       gradient: 'from-purple-500 to-indigo-600',
+    },
+    card: {
+      galleryCategory: 'NLP & Machine Learning',
+      imageAlt: 'SentiScope Sentiment Intelligence & Model Benchmarking Platform',
+      description:
+        'A full-stack NLP sentiment classification platform evaluating 50,000 IMDB reviews with real-time text inference and interactive model benchmarking. Combines a high-throughput FastAPI backend with a reactive React 18 dashboard to compare 5 classical classifiers (Linear SVC, Logistic Regression, Naive Bayes, Random Forest, Decision Tree) across precision, recall, and confusion matrices.',
+      tech: ['React 18', 'FastAPI', 'Python', 'Scikit-Learn', 'NLTK', 'Recharts', 'Vite', 'Uvicorn'],
+      badge: { iconName: 'CheckCircle', text: 'FastAPI • 5 ML Classifiers • NLTK', iconBg: 'bg-purple-500/20' },
     },
     summary:
       'SentiScope is an end-to-end sentiment classification system and interactive machine learning evaluation dashboard. It processes raw unstructured review text, normalizes tokens via NLTK, and benchmarks 5 classical classification algorithms on 50,000 IMDB reviews with real-time inference telemetry.',
@@ -564,11 +583,9 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
         ],
       },
     ],
-    spiralItems: [
+    milestones: [
       {
         id: 'ss-1',
-        src: '/projects/sentiscope.webp',
-        alt: 'Real-Time Sentiment Predictor',
         title: 'Real-Time Sentiment Inference & Confidence Telemetry',
         badge: 'Instant Polarity',
         description:
@@ -582,8 +599,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ss-2',
-        src: '/projects/sentiscope.webp',
-        alt: 'Multi-Model Comparative Accuracy',
         title: 'Multi-Model Performance Benchmarking',
         badge: '5 Classifiers',
         description:
@@ -597,8 +612,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ss-3',
-        src: '/projects/sentiscope.webp',
-        alt: 'Multi-Axis Radar Performance Chart',
         title: 'Multi-Axis Radar Metric Evaluation',
         badge: 'Recharts Telemetry',
         description:
@@ -612,8 +625,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ss-4',
-        src: '/projects/sentiscope.webp',
-        alt: '2x2 Confusion Matrix Evaluation',
         title: '2x2 Error Diagnostic Confusion Matrix',
         badge: 'Error Diagnostics',
         description:
@@ -627,8 +638,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ss-5',
-        src: '/projects/sentiscope.webp',
-        alt: 'IMDB Corpus Analytics & Distributions',
         title: '50,000 IMDB Corpus Analytics & N-Grams',
         badge: '50k IMDB Reviews',
         description:
@@ -642,8 +651,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
       },
       {
         id: 'ss-6',
-        src: '/projects/sentiscope.webp',
-        alt: 'Session Prediction Audit History',
         title: 'Session Prediction History & Audit Log',
         badge: 'Session Audit',
         description:
@@ -659,4 +666,6 @@ export const PROJECTS_DATA: Record<string, ProjectDetail> = {
   },
 };
 
-export const ALL_PROJECTS = Object.values(PROJECTS_DATA);
+export const ALL_PROJECTS = Object.values(PROJECTS_DATA).sort((a, b) => a.id - b.id);
+
+export const projectPath = (slug: string) => `/projects/${slug}`;

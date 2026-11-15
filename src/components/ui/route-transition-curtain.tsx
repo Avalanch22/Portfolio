@@ -1,201 +1,172 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import styles from './route-transition-curtain.module.css';
 
-export type CurtainState = 'idle' | 'covering' | 'holding' | 'revealing';
-
-const COVER_DURATION = 400; // 0.4s appear
-const MIN_HOLD_DURATION = 1750; // 1.75s hold allows name animation to exit right without looping back
-const REVEAL_DURATION = 550; // 0.55s disappear
-
-const NAME_CHARS = [
-  { char: 'B', isAccent: false },
-  { char: 'I', isAccent: false },
-  { char: 'S', isAccent: false },
-  { char: 'H', isAccent: false },
-  { char: 'A', isAccent: false },
-  { char: 'L', isAccent: false },
-  { char: ' ', isAccent: false },
-  { char: 'D', isAccent: true },
-  { char: 'A', isAccent: true },
-  { char: 'S', isAccent: true },
-];
-
-export function startPageTransition(href: string) {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(
-      new CustomEvent('portfolio:page-transition-start', {
-        detail: { href },
-      })
-    );
-  }
+/** What the curtain shows while covering the screen on the way to a route. */
+export interface TransitionDestination {
+  eyebrow: string;
+  title: string;
+  /** Hex colour for the leading wipe panel and progress bar. */
+  accent: string;
 }
 
-export function RouteTransitionCurtain() {
+type Phase = 'idle' | 'covering' | 'holding' | 'revealing';
+
+const TRANSITION_EVENT = 'portfolio:page-transition-start';
+
+// Keep in sync with the animation durations/delays in route-transition-curtain.module.css.
+const COVER_MS = 560; // accent panel 480ms, main panel 480ms + 80ms delay
+const MIN_HOLD_MS = 320; // long enough to read the destination title on fast navigations
+const REVEAL_MS = 640; // main panel 560ms, accent panel 560ms + 80ms delay
+const SAFETY_MS = 6000; // never leave the screen covered if navigation stalls
+
+const FALLBACK: TransitionDestination = { eyebrow: 'Loading', title: 'Bishal Das', accent: '#3b82f6' };
+
+const pathOf = (href: string) => href.split(/[?#]/)[0] || '/';
+
+/**
+ * Asks the mounted curtain to cover the screen and then navigate to `href`.
+ * Returns false when no curtain is mounted, in which case the caller should navigate itself.
+ */
+export function startPageTransition(href: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const event = new CustomEvent(TRANSITION_EVENT, { detail: { href }, cancelable: true });
+  // The curtain calls preventDefault() to claim the navigation.
+  return !window.dispatchEvent(event);
+}
+
+/**
+ * Full-screen page transition: cover → navigate → reveal.
+ * Navigation only starts once the screen is fully covered, so the old/new page swap is never visible.
+ */
+export function RouteTransitionCurtain({
+  destinations,
+}: {
+  destinations: Record<string, TransitionDestination>;
+}) {
+  const router = useRouter();
   const pathname = usePathname();
-  const [curtainState, setCurtainState] = useState<CurtainState>('idle');
-  const [displayText, setDisplayText] = useState('Loading Experience...');
-  
-  const originPathRef = useRef<string>('');
-  const routeLoadedRef = useRef<boolean>(false);
-  const minHoldDoneRef = useRef<boolean>(false);
-  const activeRef = useRef<boolean>(false);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [destination, setDestination] = useState<TransitionDestination>(FALLBACK);
 
-  const coveringTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const minHoldTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const revealTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const safetyTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Clear all timers
-  const clearAllTimers = () => {
-    if (coveringTimeoutRef.current) clearTimeout(coveringTimeoutRef.current);
-    if (minHoldTimeoutRef.current) clearTimeout(minHoldTimeoutRef.current);
-    if (revealTimeoutRef.current) clearTimeout(revealTimeoutRef.current);
-    if (safetyTimeoutRef.current) clearTimeout(safetyTimeoutRef.current);
-  };
-
-  // Trigger reveal animation (sweeping up to unveil the page)
-  const triggerReveal = () => {
-    // Prevent double firing
-    if (!activeRef.current) return;
-    activeRef.current = false;
-
-    clearAllTimers();
-    setCurtainState('revealing');
-
-    revealTimeoutRef.current = setTimeout(() => {
-      setCurtainState('idle');
-      routeLoadedRef.current = false;
-      minHoldDoneRef.current = false;
-    }, REVEAL_DURATION);
-  };
-
-  // 1. Listen for page transition trigger
+  // Latest props for the long-lived listener below.
+  const routerRef = useRef(router);
+  const destinationsRef = useRef(destinations);
   useEffect(() => {
-    const handleTransitionStart = (e: Event) => {
-      // If already transitioning, don't interrupt
-      if (activeRef.current) return;
+    routerRef.current = router;
+    destinationsRef.current = destinations;
+  }, [router, destinations]);
 
-      const customEvent = e as CustomEvent<{ href: string }>;
-      const targetHref = customEvent.detail?.href || '';
+  /** Set by the main effect; called when `pathname` changes. */
+  const onPathnameRef = useRef<(path: string) => void>(() => {});
 
-      // Contextual title
-      if (targetHref.includes('/projects/')) {
-        setDisplayText('Loading Project Case Study...');
-      } else if (targetHref === '/' || targetHref.startsWith('/#')) {
-        setDisplayText('Returning to Portfolio...');
-      } else {
-        setDisplayText('Loading Experience...');
-      }
+  // State machine: cover → navigate → (destination mounted) → reveal.
+  useEffect(() => {
+    let active = false;
+    let revealing = false;
+    let targetPath: string | null = null;
+    let holdStart = 0;
+    let timers: number[] = [];
 
-      originPathRef.current = typeof window !== 'undefined' ? window.location.pathname : '';
-      routeLoadedRef.current = false;
-      minHoldDoneRef.current = false;
-      activeRef.current = true;
-      clearAllTimers();
-
-      // Step 1: Smoothly sweep in from bottom (0.65s)
-      setCurtainState('covering');
-
-      // Step 2: After 0.65s, covering animation has completed
-      coveringTimeoutRef.current = setTimeout(() => {
-        setCurtainState('holding');
-
-        // Step 3: Enforce at least 1.0s stay duration
-        minHoldTimeoutRef.current = setTimeout(() => {
-          minHoldDoneRef.current = true;
-
-          // If the destination route has already finished mounting, reveal now!
-          if (routeLoadedRef.current) {
-            triggerReveal();
-          }
-        }, MIN_HOLD_DURATION);
-      }, COVER_DURATION);
-
-      // Safety timeout: dismiss curtain after 6.0s if anything hangs
-      safetyTimeoutRef.current = setTimeout(() => {
-        if (activeRef.current) {
-          triggerReveal();
-        }
-      }, 6000);
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(fn, ms));
+    };
+    const clearTimers = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
     };
 
-    window.addEventListener('portfolio:page-transition-start', handleTransitionStart);
+    const reveal = () => {
+      if (!active || revealing) return;
+      revealing = true;
+      clearTimers();
+      setPhase('revealing');
+      later(() => {
+        active = false;
+        revealing = false;
+        targetPath = null;
+        setPhase('idle');
+      }, REVEAL_MS);
+    };
+
+    // Reveal once the minimum hold has passed and the new page has had a frame to paint.
+    const scheduleReveal = () => {
+      const wait = Math.max(0, MIN_HOLD_MS - (performance.now() - holdStart));
+      later(() => requestAnimationFrame(() => requestAnimationFrame(reveal)), wait);
+    };
+
+    onPathnameRef.current = (path) => {
+      if (active && !revealing && targetPath === path) scheduleReveal();
+    };
+
+    const onStart = (e: Event) => {
+      e.preventDefault(); // claim the navigation (see startPageTransition)
+      if (active) return;
+
+      const href = (e as CustomEvent<{ href: string }>).detail?.href ?? '/';
+      const path = pathOf(href);
+
+      active = true;
+      revealing = false;
+      targetPath = null;
+      clearTimers();
+      setDestination(destinationsRef.current[path] ?? FALLBACK);
+      setPhase('covering');
+
+      later(() => {
+        setPhase('holding');
+        holdStart = performance.now();
+        targetPath = path;
+        routerRef.current.push(href);
+        // Same-path navigations (e.g. only the hash differs) never change `pathname`.
+        if (path === window.location.pathname) scheduleReveal();
+      }, COVER_MS);
+
+      later(reveal, SAFETY_MS);
+    };
+
+    window.addEventListener(TRANSITION_EVENT, onStart);
     return () => {
-      window.removeEventListener('portfolio:page-transition-start', handleTransitionStart);
-      clearAllTimers();
+      window.removeEventListener(TRANSITION_EVENT, onStart);
+      clearTimers();
+      onPathnameRef.current = () => {};
     };
   }, []);
 
-  // 2. Watch for pathname change to signal destination route has mounted
+  // Destination route mounted → reveal.
   useEffect(() => {
-    if (!activeRef.current) return;
-
-    if (pathname && originPathRef.current && pathname !== originPathRef.current) {
-      routeLoadedRef.current = true;
-
-      // Only reveal if BOTH the 1.0s minimum hold timer has elapsed AND we are holding
-      if (curtainState === 'holding' && minHoldDoneRef.current) {
-        triggerReveal();
-      }
+    if (pathname) {
+      onPathnameRef.current(pathname);
     }
-  }, [pathname, curtainState]);
+  }, [pathname]);
 
-  // When idle, unmount completely from DOM so no ghost lines or styles ever render
-  if (curtainState === 'idle') {
-    return null;
-  }
-
-  const stateClass =
-    curtainState === 'covering'
-      ? styles.covering
-      : curtainState === 'holding'
-      ? styles.holding
-      : curtainState === 'revealing'
-      ? styles.revealing
-      : '';
+  if (phase === 'idle') return null;
 
   return (
-    <aside
-      aria-label="Page loading transition"
-      className={`${styles.curtainOverlay} ${stateClass}`}
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={`${destination.eyebrow} ${destination.title}`}
+      className={cn(styles.root, styles[phase])}
+      style={{ '--accent': destination.accent } as React.CSSProperties}
     >
-      {/* Laser scan line at top boundary */}
-      <div className={styles.scanLine} />
-
-      {/* Ambient glowing radial aura */}
-      <div className={styles.auraGlow} />
-
-      {/* Center status brand & loading telemetry */}
-      <div className={styles.centerContent}>
-        {/* Kinetic letter stream: letters glide from left, decelerate in center, and exit right */}
-        <div className={styles.nameStreamWrapper} aria-label="Bishal Das">
-          {NAME_CHARS.map((item, idx) => {
-            if (item.char === ' ') return null;
-            return (
-              <span
-                key={idx}
-                style={
-                  {
-                    '--i': idx,
-                    '--slot': `calc((${idx} - 4.5) * clamp(1.1rem, 3.2vw, 1.7rem))`,
-                  } as React.CSSProperties
-                }
-                className={`${styles.streamChar} ${item.isAccent ? styles.accentChar : ''}`}
-              >
-                {item.char}
-              </span>
-            );
-          })}
+      <div className={styles.panelAccent} />
+      <div className={styles.panelMain}>
+        <div className={styles.content}>
+          <span className={styles.eyebrow}>{destination.eyebrow}</span>
+          <span className={styles.titleMask}>
+            <span className={styles.title}>{destination.title}</span>
+          </span>
+          <span className={styles.progress}>
+            <span className={styles.progressBar} />
+          </span>
         </div>
-
-        <div className={styles.statusText}>
-          <span>{displayText}</span>
-        </div>
+        <span className={styles.signature}>Bishal Das · Portfolio</span>
       </div>
-    </aside>
+    </div>
   );
 }
 

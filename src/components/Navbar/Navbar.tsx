@@ -4,32 +4,32 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { User, GraduationCap, Code, FolderGit2, Mail } from 'lucide-react';
-import { CircleMenu, CircleMenuItem } from '@/components/ui/circle-menu';
+import { NavMenu, type NavMenuItem } from '@/components/ui/nav-menu';
 
-const navItems: CircleMenuItem[] = [
+const navItems: NavMenuItem[] = [
   {
     label: 'About',
-    icon: <User size={18} />,
+    icon: <User size={16} />,
     href: '#about'
   },
   {
     label: 'Education',
-    icon: <GraduationCap size={18} />,
+    icon: <GraduationCap size={16} />,
     href: '#education'
   },
   {
     label: 'Skills',
-    icon: <Code size={18} />,
+    icon: <Code size={16} />,
     href: '#skills'
   },
   {
     label: 'Projects',
-    icon: <FolderGit2 size={18} />,
+    icon: <FolderGit2 size={16} />,
     href: '#projects'
   },
   {
     label: 'Contact',
-    icon: <Mail size={18} />,
+    icon: <Mail size={16} />,
     href: '#contact'
   }
 ];
@@ -78,14 +78,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Top-Right Corner Radial Circle Menu */}
-        <div className="relative flex items-center">
-          <CircleMenu
-            items={navItems}
-            mode="corner"
-            radius={165}
-          />
-        </div>
+        <NavMenu items={navItems} />
       </div>
     </header>
   );

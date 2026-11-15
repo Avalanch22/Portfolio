@@ -10,8 +10,8 @@ import {
 } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import TransitionLink, { LoadingSpinner } from '@/components/ui/transition-link';
-import { FiArrowRight, FiExternalLink, FiCode, FiZap, FiCheckCircle } from 'react-icons/fi';
+import TransitionLink from '@/components/ui/transition-link';
+import { FiArrowRight, FiExternalLink, FiCode } from 'react-icons/fi';
 import { FaGithub } from 'react-icons/fa';
 
 export interface ProjectBadge {
@@ -60,26 +60,14 @@ export function SpaceParallax({ projects }: SpaceParallaxProps) {
   );
 }
 
-const floatingBadges = [
-  {
-    icon: <FiCode className="text-amber-400" />,
-    text: 'Monaco Editor • TipTap Engine',
-    border: 'border-amber-500/40',
-    glow: 'bg-amber-500/20',
-  },
-  {
-    icon: <FiZap className="text-emerald-400" />,
-    text: 'XGBoost Regressor • NGT Ban Logic',
-    border: 'border-emerald-500/40',
-    glow: 'bg-emerald-500/20',
-  },
-  {
-    icon: <FiCheckCircle className="text-purple-400" />,
-    text: 'FastAPI • 5 ML Classifiers • NLTK',
-    border: 'border-purple-500/40',
-    glow: 'bg-purple-500/20',
-  },
-];
+// Neutral fallback for projects that don't supply a badge (project-specific
+// badges live in lib/projects-data.ts).
+const fallbackBadge = (project: ProjectItem): Required<ProjectBadge> => ({
+  icon: <FiCode className="text-blue-400" />,
+  text: project.tech.slice(0, 2).join(' • '),
+  border: 'border-blue-500/40',
+  glow: 'bg-blue-500/20',
+});
 
 const AnimatedProjectCard = ({
   project,
@@ -134,7 +122,7 @@ const AnimatedProjectCard = ({
   };
 
   const isOdd = index % 2 === 1;
-  const defaultBadge = floatingBadges[index % floatingBadges.length];
+  const defaultBadge = fallbackBadge(project);
   const badgeData = {
     icon: project.badge?.icon ?? defaultBadge.icon,
     text: project.badge?.text ?? defaultBadge.text,
@@ -335,12 +323,6 @@ const AnimatedProjectCard = ({
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <TransitionLink
               href={`/projects/${project.slug}`}
-              loadingContent={
-                <span className="flex items-center gap-2.5">
-                  <LoadingSpinner className="w-4 h-4 text-white" />
-                  <span>Loading Project...</span>
-                </span>
-              }
               className="relative group/btn overflow-hidden flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 text-white font-semibold text-sm shadow-[0_0_25px_rgba(59,130,246,0.5)] hover:shadow-[0_0_35px_rgba(59,130,246,0.85)] hover:scale-[1.03] transition-all duration-300"
             >
               <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />

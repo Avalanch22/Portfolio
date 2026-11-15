@@ -229,11 +229,17 @@ const MarqueeItem = () => (
 export default function Footer() {
   const pathname = usePathname();
 
-  // Hide Footer on project details pages
+  // Hide Footer on project details pages. The early return lives in this thin
+  // wrapper so FooterContent's hooks always run in the same order, and its
+  // GSAP effect re-initializes whenever the footer re-mounts.
   if (pathname?.startsWith('/projects')) {
     return null;
   }
 
+  return <FooterContent />;
+}
+
+function FooterContent() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const giantTextRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);

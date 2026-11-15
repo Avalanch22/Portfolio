@@ -3,20 +3,14 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-const PRELOAD_ROUTES = [
-  '/',
-  '/projects/code-annotator',
-  '/projects/the-delhi-effect',
-  '/projects/sentiscope',
-];
+interface RouteWarmupProps {
+  /** Routes to prefetch into the client router cache. */
+  routes: string[];
+  /** Image URLs to warm in the browser image cache. */
+  images: string[];
+}
 
-const PRELOAD_IMAGES = [
-  '/projects/code-annotator.webp',
-  '/projects/the-delhi-effect.webp',
-  '/projects/sentiscope.webp',
-];
-
-export function RouteWarmup() {
+export function RouteWarmup({ routes, images }: RouteWarmupProps) {
   const router = useRouter();
 
   useEffect(() => {
@@ -25,7 +19,7 @@ export function RouteWarmup() {
 
     const warmup = () => {
       // 1. Preload Next.js RSC payloads and bundles into client router cache
-      PRELOAD_ROUTES.forEach((route) => {
+      routes.forEach((route) => {
         try {
           router.prefetch(route);
         } catch {
@@ -34,7 +28,7 @@ export function RouteWarmup() {
       });
 
       // 2. Pre-cache and decode project images into the browser image cache
-      PRELOAD_IMAGES.forEach((src) => {
+      images.forEach((src) => {
         try {
           const img = new Image();
           img.src = src;
@@ -52,7 +46,9 @@ export function RouteWarmup() {
       const timer = setTimeout(warmup, 800);
       return () => clearTimeout(timer);
     }
-  }, [router]);
+    // routes/images come from a static server-rendered array; re-running on
+    // identity change is harmless (prefetch is deduped by the router).
+  }, [router, routes, images]);
 
   return null;
 }
