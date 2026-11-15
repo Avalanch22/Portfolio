@@ -16,6 +16,12 @@ export interface TransitionDestination {
 type Phase = 'idle' | 'covering' | 'holding' | 'revealing';
 
 const TRANSITION_EVENT = 'portfolio:page-transition-start';
+/** Fired on window once the curtain has fully lifted. */
+export const PAGE_TRANSITION_END_EVENT = 'portfolio:page-transition-end';
+
+let transitionActive = false;
+/** True while the curtain is covering, holding or revealing. */
+export const isPageTransitionActive = () => transitionActive;
 
 // Keep in sync with the animation durations/delays in route-transition-curtain.module.css.
 const COVER_MS = 560; // accent panel 480ms, main panel 480ms + 80ms delay
@@ -88,7 +94,9 @@ export function RouteTransitionCurtain({
         active = false;
         revealing = false;
         targetPath = null;
+        transitionActive = false;
         setPhase('idle');
+        window.dispatchEvent(new Event(PAGE_TRANSITION_END_EVENT));
       }, REVEAL_MS);
     };
 
@@ -110,6 +118,7 @@ export function RouteTransitionCurtain({
       const path = pathOf(href);
 
       active = true;
+      transitionActive = true;
       revealing = false;
       targetPath = null;
       clearTimers();

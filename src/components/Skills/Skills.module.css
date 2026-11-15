@@ -22,7 +22,11 @@
   }
 }
 
-/* Spotlight Card Strategy */
+/*
+ * Spotlight Card Strategy
+ * The pointer position (--mouse-x/--mouse-y) is written only to each card's empty .spotlight
+ * element, so an update restyles just its two glow layers — not the card's skill items.
+ */
 .skillCategory {
   background-color: rgba(255, 255, 255, 0.03);
   border-radius: 20px;
@@ -32,43 +36,54 @@
   flex-direction: column;
 }
 
-.skillCategory::before,
-.skillCategory::after {
-  content: "";
+.spotlight {
+  display: none; /* only on devices with a real mouse (see media query below) */
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
+  inset: 0;
   border-radius: inherit;
-  opacity: 0;
-  transition: opacity 500ms ease;
   pointer-events: none;
 }
 
-.skillCategory::before {
+.spotlight::before,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.spotlight::before {
   background: radial-gradient(
-    800px circle at var(--mouse-x) var(--mouse-y), 
+    800px circle at var(--mouse-x) var(--mouse-y),
     rgba(255, 255, 255, 0.08),
     transparent 40%
   );
   z-index: 1;
 }
 
-.skillCategory::after {
+.spotlight::after {
   background: radial-gradient(
-    600px circle at var(--mouse-x) var(--mouse-y), 
+    600px circle at var(--mouse-x) var(--mouse-y),
     rgba(59, 130, 246, 0.5),
     transparent 40%
   );
   z-index: 3;
 }
 
-.skillsGrid:hover .skillCategory::after {
-  opacity: 1;
-}
-.skillCategory:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .spotlight {
+    display: block;
+  }
+
+  .skillsGrid:hover .spotlight::after {
+    opacity: 1;
+  }
+
+  .skillCategory:hover .spotlight::before {
+    opacity: 1;
+  }
 }
 
 .cardContent {
@@ -128,7 +143,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 14px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
 
@@ -137,26 +152,34 @@
   font-weight: 600;
   color: var(--text-primary);
   text-align: center;
-  transition: all 0.3s;
+  transition: color 0.3s;
   text-shadow: 0 2px 4px rgba(0,0,0,0.4);
 }
 
-/* Hover effect */
-.skillItem.animateIn:hover {
-  transform: translateY(-8px) scale(1.05);
-  transition-delay: 0s !important; 
+/* Hover effect — mouse devices only, so taps on phones don't leave a "stuck" hover state */
+@media (hover: hover) {
+  .skillItem.animateIn:hover {
+    transform: translateY(-8px) scale(1.05);
+    transition-delay: 0s !important;
+  }
+
+  .skillItem.animateIn:hover .iconWrapper {
+    color: #fff;
+    background: var(--accent-gradient);
+    border-color: transparent;
+    box-shadow: 0 12px 25px rgba(59, 130, 246, 0.5);
+    transform: scale(1.1);
+  }
+
+  .skillItem.animateIn:hover .skillName {
+    color: var(--accent-primary);
+  }
 }
 
-.skillItem.animateIn:hover .iconWrapper {
-  color: #fff;
-  background: var(--accent-gradient);
-  border-color: transparent;
-  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.5);
-  transform: scale(1.1);
-}
-
-.skillItem.animateIn:hover .skillName {
-  color: var(--accent-primary);
+.skillItem:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 4px;
+  border-radius: 14px;
 }
 
 
@@ -173,8 +196,6 @@
   animation: popoverAnim 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 30px rgba(59, 130, 246, 0.2);
   z-index: 9999;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   transform-origin: center top;
   pointer-events: none;
 }
@@ -284,12 +305,4 @@
     left: 50% !important;
     transform: translateX(-50%) scale(0.9);
   }
-
-  @keyframes popoverAnim {
-    to {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-  }
 }
-

@@ -1,28 +1,32 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { FaCheck } from 'react-icons/fa'
 import dynamic from 'next/dynamic'
 import styles from './Hero.module.css'
 import { HandwritingText } from '@/components/ui/handwriting-text'
+import { useDeferredMount } from '@/components/ui/use-deferred-mount'
 
-const AnimatedGradient = dynamic(
-  () => import('@/components/ui/animated-gradient'),
-  {
-    ssr: false,
-    loading: () => (
-      <div 
-        className="absolute inset-0 bg-gradient-to-br from-blue-950/20 via-[#0a0a0a] to-purple-950/20 pointer-events-none" 
-        style={{ zIndex: 0 }}
-      />
-    ),
-  }
+// Shown until the WebGL gradient mounts (and as its loading state).
+const GradientFallback = () => (
+  <div
+    className="absolute inset-0 bg-gradient-to-br from-blue-950/20 via-[#0a0a0a] to-purple-950/20 pointer-events-none"
+    style={{ zIndex: 0 }}
+  />
 )
+
+const AnimatedGradient = dynamic(() => import('@/components/ui/animated-gradient'), {
+  ssr: false,
+  loading: GradientFallback,
+})
 
 const GRADIENT_CONFIG = { preset: "Prism" as const, speed: 25 };
 const NOISE_CONFIG = { opacity: 0.08, scale: 1.2 };
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null)
+  // Only set up WebGL once the hero is actually on screen and no page transition is running.
+  const showGradient = useDeferredMount(sectionRef)
   const [downloadState, setDownloadState] = useState<'idle' | 'animating' | 'downloaded'>('idle')
 
   const handleDownload = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -39,20 +43,24 @@ export default function Hero() {
   }
 
   return (
-    <section id="hero" className={`${styles.heroSection} relative`}>
+    <section ref={sectionRef} id="hero" className={`${styles.heroSection} relative`}>
       {/* Animated WebGL Gradient Background */}
-      <AnimatedGradient 
-        config={GRADIENT_CONFIG} 
-        noise={NOISE_CONFIG}
-        style={{ zIndex: 0 }}
-        className="opacity-75"
-      />
+      {showGradient ? (
+        <AnimatedGradient
+          config={GRADIENT_CONFIG}
+          noise={NOISE_CONFIG}
+          style={{ zIndex: 0 }}
+          className="opacity-75"
+        />
+      ) : (
+        <GradientFallback />
+      )}
       
       <div className={`container ${styles.heroContainer} relative z-20`}>
         {/* Main Introduction Content */}
         <div className={styles.heroContent}>
           <p className={`${styles.subtitle} fade-up delay-1`}>
-            <span className={styles.highlight}>Hello, I'm</span>
+            <span className={styles.highlight}>Hello, I&apos;m</span>
           </p>
           <h1 className={`${styles.title} fade-up delay-2`}>Bishal Das</h1>
           <h2 className={`${styles.role} fade-up delay-3`}>

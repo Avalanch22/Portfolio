@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useMemo, useState, CSSProperties } from "react";
+import { useRef, useEffect, useMemo, CSSProperties } from "react";
 
 export type PatternShape = "Checks" | "Stripes" | "Edge";
 
@@ -214,7 +214,7 @@ export default function AnimatedGradient({
     const gl = canvas.getContext("webgl2", {
       premultipliedAlpha: true,
       alpha: true,
-      antialias: true,
+      antialias: false, // full-screen quad: MSAA buys nothing and costs memory on phones
     });
     if (!gl) return;
 
