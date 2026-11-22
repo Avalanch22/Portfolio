@@ -89,16 +89,16 @@ export const SKILLS: SkillCategory[] = [
         color: '#38BDF8',
         project: 'Portfolio & Code Annotator',
         description:
-          'Utility-first styling with Tailwind CSS v4 & v3, OKLCH color palettes, custom keyframe animations, glassmorphism, and responsive layouts.',
+          'Utility-first styling with Tailwind CSS v4 (Code Annotator) and v3 (this portfolio), OKLCH color palettes, custom keyframe animations, glassmorphism, and responsive layouts.',
       },
       {
         name: 'Three.js / WebGL',
         Icon: SiThreedotjs,
         color: '#ffffff',
         tint: '#3b82f6',
-        project: 'Portfolio Hero & About',
+        project: 'Portfolio Hero',
         description:
-          'Crafting interactive 3D graphics, relativistic black hole raymarching GLSL shaders, canvas uniforms, and real-time noise gradient shader pipelines.',
+          'Writing real-time WebGL2 GLSL shaders by hand: the animated swirl-and-distortion gradient behind this hero, driven by canvas uniforms, capped pixel ratio, and deferred until on screen.',
       },
       {
         name: 'GSAP',
