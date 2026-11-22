@@ -14,6 +14,9 @@ const config: Config = {
         background: "var(--background)",
         foreground: "var(--foreground)",
       },
+      fontFamily: {
+        syncopate: ["var(--font-syncopate)", "sans-serif"],
+      },
     },
   },
   plugins: [
