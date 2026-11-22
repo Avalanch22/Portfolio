@@ -9,300 +9,124 @@
   }
 }
 
-.skillsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .skillsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 /*
- * Spotlight Card Strategy
- * The pointer position (--mouse-x/--mouse-y) is written only to each card's empty .spotlight
- * element, so an update restyles just its two glow layers — not the card's skill items.
+ * Backdrop wash: one static layer per skill (--t = tint), crossfaded on change with opacity
+ * only. The pointer-following glow is a separate blob moved with transforms (.glow), so
+ * nothing here repaints while the mouse moves.
  */
-.skillCategory {
-  background-color: rgba(255, 255, 255, 0.03);
-  border-radius: 20px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.spotlight {
-  display: none; /* only on devices with a real mouse (see media query below) */
+.wash {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 50% 46%, color-mix(in oklab, var(--t) 26%, transparent), transparent 72%),
+    color-mix(in oklab, var(--t) 7%, #0b0c10);
+}
+
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 56%;
+  aspect-ratio: 1;
+  margin: -28% 0 0 -28%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--t) 22%, transparent), transparent);
   pointer-events: none;
 }
 
-.spotlight::before,
-.spotlight::after {
-  content: "";
+@media (max-width: 1023px) {
+  .wash {
+    background:
+      radial-gradient(90% 30% at 50% 17%, color-mix(in oklab, var(--t) 28%, transparent), transparent 72%),
+      color-mix(in oklab, var(--t) 7%, #0b0c10);
+  }
+
+  .glow {
+    display: none;
+  }
+}
+
+/* Idle float: the tile bobs, its reflection bobs the other way, the floor shadow breathes. */
+.float {
+  height: 100%;
+  animation: float 5.2s ease-in-out infinite;
+}
+
+.floatReverse {
+  height: 100%;
+  animation: floatReverse 5.2s ease-in-out infinite;
+}
+
+.floor {
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  animation: floor 5.2s ease-in-out infinite;
+}
+
+.paused .float,
+.paused .floatReverse,
+.paused .floor {
+  animation-play-state: paused;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-5%);
+  }
+}
+
+@keyframes floatReverse {
+  50% {
+    transform: translateY(5%);
+  }
+}
+
+@keyframes floor {
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.6;
+  }
+}
+
+/* A band of light crosses each tile once, shortly after it lands. Moved with transform
+   (compositor only) rather than background-position, which would repaint every frame. */
+.sheen {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 500ms ease;
-}
-
-.spotlight::before {
-  background: radial-gradient(
-    800px circle at var(--mouse-x) var(--mouse-y),
-    rgba(255, 255, 255, 0.08),
-    transparent 40%
-  );
-  z-index: 1;
-}
-
-.spotlight::after {
-  background: radial-gradient(
-    600px circle at var(--mouse-x) var(--mouse-y),
-    rgba(59, 130, 246, 0.5),
-    transparent 40%
-  );
-  z-index: 3;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .spotlight {
-    display: block;
-  }
-
-  .skillsGrid:hover .spotlight::after {
-    opacity: 1;
-  }
-
-  .skillCategory:hover .spotlight::before {
-    opacity: 1;
-  }
-}
-
-.cardContent {
-  background-color: var(--bg-secondary);
-  border-radius: inherit;
-  margin: 1px; 
-  padding: 2.5rem;
-  z-index: 2;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: calc(100% - 2px); 
-}
-
-.categoryTitle {
-  font-family: var(--font-syncopate);
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 2rem;
-  color: var(--text-primary);
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 1rem;
-}
-
-.skillsList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-  gap: 1.5rem;
-  flex-grow: 1;
-}
-
-/* Individual Skill Item */
-.skillItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  opacity: 0;
-  transform: scale(0.6) translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  cursor: pointer;
-}
-
-.skillItem.animateIn {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-}
-
-.iconWrapper {
-  width: 55px;
-  height: 55px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-}
-
-.skillName {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-align: center;
-  transition: color 0.3s;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.4);
-}
-
-/* Hover effect — mouse devices only, so taps on phones don't leave a "stuck" hover state */
-@media (hover: hover) {
-  .skillItem.animateIn:hover {
-    transform: translateY(-8px) scale(1.05);
-    transition-delay: 0s !important;
-  }
-
-  .skillItem.animateIn:hover .iconWrapper {
-    color: #fff;
-    background: var(--accent-gradient);
-    border-color: transparent;
-    box-shadow: 0 12px 25px rgba(59, 130, 246, 0.5);
-    transform: scale(1.1);
-  }
-
-  .skillItem.animateIn:hover .skillName {
-    color: var(--accent-primary);
-  }
-}
-
-.skillItem:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 4px;
-  border-radius: 14px;
-}
-
-
-/* Floating Popover UI */
-.popoverContent {
-  position: fixed;
-  background: rgba(10, 12, 18, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  padding: 1.25rem 1.5rem;
-  width: 340px;
-  transform: translateX(-50%) scale(0.95);
-  opacity: 0;
-  animation: popoverAnim 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 30px rgba(59, 130, 246, 0.2);
-  z-index: 9999;
-  transform-origin: center top;
+  inset: 0 auto 0 0;
+  width: 60%;
   pointer-events: none;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.3) 50%, transparent 80%);
+  transform: translateX(-110%);
+  animation: sheen 1.2s 0.55s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-.popoverHeader {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.popoverIconBg {
-  width: 46px;
-  height: 46px;
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
-  flex-shrink: 0;
-}
-
-.popoverIcon {
-  font-size: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.popoverTitleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.popoverTitle {
-  font-family: var(--font-syncopate);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-  line-height: 1.2;
-}
-
-.popoverBadge {
-  font-size: 0.65rem;
-  font-family: var(--font-mono, monospace);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #60a5fa;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  padding: 0.15rem 0.45rem;
-  border-radius: 9999px;
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 0.15rem;
-}
-
-.popoverDesc {
-  color: #cbd5e1;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  margin: 0;
-}
-
-@keyframes popoverAnim {
+@keyframes sheen {
+  from {
+    transform: translateX(-110%);
+  }
   to {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
+    transform: translateX(180%);
   }
 }
 
-/* ===== MOBILE RESPONSIVE ===== */
-@media (max-width: 767px) {
-  .cardContent {
-    padding: 1.5rem;
+/* Mirror image under the tile. The mask is in the tile's own coordinates (before the flip),
+   so fading in towards its bottom edge shows the part nearest the "floor". */
+.reflection {
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 50%, #000 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .floatReverse,
+  .floor {
+    animation: none;
   }
 
-  .categoryTitle {
-    font-size: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .skillsList {
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    gap: 1rem;
-  }
-
-  .iconWrapper {
-    width: 48px;
-    height: 48px;
-    font-size: 1.6rem;
-  }
-
-  .skillName {
-    font-size: 0.75rem;
-  }
-
-  /* Full-width popover on phones so text doesn't overflow */
-  .popoverContent {
-    width: calc(100vw - 32px);
-    left: 50% !important;
-    transform: translateX(-50%) scale(0.9);
+  .sheen {
+    display: none;
   }
 }
