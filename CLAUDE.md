@@ -37,7 +37,11 @@ src/app/
 src/components/
   Navbar/Navbar.tsx          Fixed header: logo + NavMenu. Hidden on /projects/*
   Hero/ About/ Education/ Skills/ Projects/ Footer/   Home sections (Footer holds #contact)
-  Education/EducationTimeline.tsx   Data array + scroll-drawn helix; text/photos orbit in around its axis
+  Education/education-data.ts       Education entries (text, subjects, two photos each)
+  Education/EducationTimeline.tsx   #education section wrapper around the helix ribbon
+  Education/EducationHelixRibbon.tsx  Pinned scroll story: headline splits, a 3D helix of the photos turns
+                                     continuously (slowing on each entry) while that entry's flat text
+                                     reveals beside it (below on narrow screens); its photos light up
   Skills/skills-data.ts      Skill list (Icon component + brand color + optional backdrop tint)
   Skills/Skills.tsx          Showcase: click a skill → tile swaps out the top / in from below, colour wash, huge name
   RouteWarmup.tsx            Idle-time prefetch of routes + project hero images
