@@ -20,7 +20,12 @@ const AnimatedGradient = dynamic(() => import('@/components/ui/animated-gradient
   loading: GradientFallback,
 })
 
-const GRADIENT_CONFIG = { preset: "Prism" as const, speed: 25 };
+/** Base colour of the hero gradient (Prism uses #050505). */
+const HERO_BASE = '#0c1f3d'
+
+// Prism, with its near-black base lifted to a deep navy: between light sweeps the hero glows
+// dark blue instead of going black.
+const GRADIENT_CONFIG = { preset: "Prism" as const, speed: 25, color1: HERO_BASE };
 const NOISE_CONFIG = { opacity: 0.08, scale: 1.2 };
 
 export default function Hero() {

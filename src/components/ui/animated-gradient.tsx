@@ -152,6 +152,8 @@ export interface CustomConfig {
 export interface PresetConfig {
   preset: PresetName;
   speed?: number;
+  /** Override the preset's base (darkest) colour. */
+  color1?: string;
 }
 
 export type GradientConfig = CustomConfig | PresetConfig;
@@ -205,6 +207,7 @@ export default function AnimatedGradient({
     return {
       ...preset,
       speed: config.speed ?? preset.speed,
+      color1: config.color1 ?? preset.color1,
     };
   }, [config]);
 
@@ -307,7 +310,8 @@ export default function AnimatedGradient({
 
       gl.uniform1f(uniforms.u_time, elapsed * speed + params.offset * 0.01);
       gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
-      gl.uniform1f(uniforms.u_pixelRatio, Math.min(window.devicePixelRatio || 1, 2));
+      // canvas pixels per CSS pixel: keeps the pattern sized in CSS pixels at any render scale
+      gl.uniform1f(uniforms.u_pixelRatio, RENDER_SCALE);
       gl.uniform1f(uniforms.u_scale, params.scale);
       gl.uniform1f(uniforms.u_rotation, (params.rotation * Math.PI) / 180);
 
