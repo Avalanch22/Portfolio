@@ -51,6 +51,7 @@ src/components/
                                    isPageTransitionActive, PAGE_TRANSITION_END_EVENT
     transition-link.tsx      Use instead of <Link> for internal route changes (plays curtain)
     use-deferred-mount.ts    Delay heavy work (WebGL) until in view AND no transition running
+    pause-offscreen.tsx      (in layout) pauses CSS animations of .gradient-text / [data-pause-offscreen] when out of view
     animated-gradient, space-parallax, zoom-parallax, scroll-reveal, handwriting-text
 src/lib/
   projects-data.ts           Single source of truth for projects
@@ -62,7 +63,7 @@ public/                      Self-hosted WebP images (projects/, education/), fo
 
 - **Project data**: add/edit projects only in `src/lib/projects-data.ts` (`PROJECTS_DATA` keyed by slug; `ALL_PROJECTS` sorted by `id`; `projectPath(slug)`). It feeds the home cards, zoom-parallax gallery, case-study pages, transition-curtain labels and route warmup. It contains Tailwind class strings, which is why `src/lib/**` is in Tailwind's `content`.
 - **Section anchors**: `#about`, `#education`, `#skills`, `#projects`, `#contact`. The nav menu smooth-scrolls to them and strips the hash via `history.replaceState`.
-- **Performance matters** (recent commits are perf work): images are self-hosted WebP; WebGL/heavy effects mount via `useDeferredMount`; avoid `backdrop-filter` blur over WebGL backgrounds; animate transform/opacity/clip-path, not layout.
+- **Performance matters** (recent commits are perf work): images are self-hosted WebP; WebGL/heavy effects mount via `useDeferredMount`; avoid `backdrop-filter` blur over anything that animates or scrolls underneath (navbar, hero, cards); animate transform/opacity/clip-path, not layout. Endless ambient motion goes in CSS keyframes (not framer-motion `repeat: Infinity`, which runs JS every frame) and must pause off screen (`data-pause-offscreen`, or an IntersectionObserver). rAF loops sleep when idle and only write styles that changed.
 - **Accessibility floor**: respect `useReducedMotion()` (framer-motion) / `prefers-reduced-motion`, keep visible `focus-visible` rings, Escape closes overlays and returns focus.
 - **Visual language**: background `#0a0a0a`, blue accent `#3b82f6` (`blue-400/500`), neutral greys, Syncopate uppercase for display text, mono micro-labels with wide tracking. Each project has its own `accentColor`.
 - Client components need `'use client'`; pages/layout stay server components.

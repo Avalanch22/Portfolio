@@ -52,13 +52,12 @@ export default function Navbar() {
 
   return (
     <header className="fixed -top-1 left-0 w-full h-[84px] z-[1000] pointer-events-none transition-all duration-300">
-      {/* Seamless background with subtle blur, overshooting top edge to eliminate any subpixel gap */}
+      {/* Seamless fade, overshooting the top edge to hide any subpixel gap. No backdrop blur: it re-blurs
+          whatever scrolls underneath on every frame. */}
       <div
         className="absolute -top-10 left-0 right-0 h-[150px] pointer-events-none"
         style={{
-          background: 'linear-gradient(to bottom, #0a0a0a 0%, #0a0a0a 50px, rgba(10, 10, 10, 0.85) 90px, rgba(10, 10, 10, 0.3) 120px, transparent 100%)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          background: 'linear-gradient(to bottom, #0a0a0a 0%, #0a0a0a 50px, rgba(10, 10, 10, 0.88) 90px, rgba(10, 10, 10, 0.45) 120px, transparent 100%)',
           maskImage: 'linear-gradient(to bottom, black 0%, black 80px, transparent 100%)',
           WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 80px, transparent 100%)'
         }}

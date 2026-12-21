@@ -73,7 +73,7 @@ const ALL_NAMES = RINGS.flatMap((ring) => ring.items.map((item) => item.name)).j
  */
 export default function TechOrbit() {
   return (
-    <div className={styles.orbit} role="img" aria-label={`Technologies I work with: ${ALL_NAMES}`}>
+    <div className={styles.orbit} data-pause-offscreen role="img" aria-label={`Technologies I work with: ${ALL_NAMES}`}>
       <div className={styles.glow} />
 
       {RINGS.map((ring, ringIdx) => (

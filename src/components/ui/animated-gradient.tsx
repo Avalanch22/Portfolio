@@ -10,6 +10,9 @@ const PatternShapes: Record<PatternShape, number> = {
   Edge: 2,
 };
 
+/** Canvas pixels per CSS pixel (see resize). */
+const RENDER_SCALE = 0.6;
+
 export interface PresetParams {
   color1: string;
   color2: string;
@@ -178,7 +181,6 @@ export default function AnimatedGradient({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const frameIdRef = useRef<number | undefined>(undefined);
-  const startTimeRef = useRef<number>(0);
 
   const params = useMemo((): PresetParams => {
     if (config.preset === "custom") {
@@ -271,9 +273,11 @@ export default function AnimatedGradient({
     const resize = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * pixelRatio;
-      canvas.height = height * pixelRatio;
+      // The shader works in 0..1 screen space and draws a soft gradient, so it renders at a
+      // fraction of the CSS size and the browser scales it up: 4-11x fewer pixels to shade
+      // than 1x/2x displays, with no visible difference.
+      canvas.width = Math.max(1, Math.round(width * RENDER_SCALE));
+      canvas.height = Math.max(1, Math.round(height * RENDER_SCALE));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -285,16 +289,20 @@ export default function AnimatedGradient({
 
     let isVisible = true;
     let isRunning = true;
-
-    startTimeRef.current = performance.now();
+    // The clock only advances while frames are drawn, so after the hero has been scrolled
+    // away it resumes from the exact frame it left instead of jumping ahead in the cycle.
+    let elapsed = 0;
+    let lastTime = -1;
 
     const animate = (time: number) => {
       if (!isVisible) {
         isRunning = false;
+        lastTime = -1;
         return;
       }
 
-      const elapsed = (time - startTimeRef.current) / 1000;
+      if (lastTime >= 0) elapsed += Math.min(100, time - lastTime) / 1000;
+      lastTime = time;
       const speed = (params.speed / 100) * 5;
 
       gl.uniform1f(uniforms.u_time, elapsed * speed + params.offset * 0.01);

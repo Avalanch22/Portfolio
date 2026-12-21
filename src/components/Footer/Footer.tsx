@@ -350,6 +350,7 @@ function FooterContent() {
       <div
         id="contact"
         ref={wrapperRef}
+        data-pause-offscreen
         className="relative h-screen w-full"
         style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
       >

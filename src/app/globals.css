@@ -91,6 +91,12 @@ ul {
   to { background-position: 200% center; }
 }
 
+/* Set by PauseOffscreen while an element is out of view: its endless animations stop. */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
 .section-title {
   font-family: var(--font-syncopate);
   font-size: clamp(1.5rem, 5vw, 2.5rem);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   motion,
   useScroll,
@@ -13,6 +13,7 @@ import Link from 'next/link';
 import TransitionLink from '@/components/ui/transition-link';
 import { FiArrowRight, FiExternalLink, FiCode } from 'react-icons/fi';
 import { FaGithub } from 'react-icons/fa';
+import styles from './space-parallax.module.css';
 
 export interface ProjectBadge {
   icon?: React.ReactNode;
@@ -98,27 +99,42 @@ const AnimatedProjectCard = ({
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['7deg', '-7deg']);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-7deg', '7deg']);
 
-  // Cursor spotlight coordinates
-  const [spotlight, setSpotlight] = useState({ x: 0, y: 0, active: false });
+  // Cursor spotlight: position goes straight into CSS vars, so moving the mouse never re-renders.
+  const [spotOn, setSpotOn] = useState(false);
+
+  // Ambient loops run only while the card is near the viewport.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.setAttribute('data-live', '');
+        else el.removeAttribute('data-live');
+      },
+      { rootMargin: '100px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
 
-    const xPct = mouseX / rect.width - 0.5;
-    const yPct = mouseY / rect.height - 0.5;
-
-    x.set(xPct);
-    y.set(yPct);
-    setSpotlight({ x: mouseX, y: mouseY, active: true });
+    x.set(mouseX / rect.width - 0.5);
+    y.set(mouseY / rect.height - 0.5);
+    card.style.setProperty('--sx', `${mouseX}px`);
+    card.style.setProperty('--sy', `${mouseY}px`);
+    if (!spotOn) setSpotOn(true);
   };
 
   const handleMouseLeave = () => {
     x.set(0);
     y.set(0);
-    setSpotlight({ x: 0, y: 0, active: false });
+    setSpotOn(false);
   };
 
   const isOdd = index % 2 === 1;
@@ -137,7 +153,7 @@ const AnimatedProjectCard = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="relative w-full"
+      className={`relative w-full ${styles.card}`}
     >
       {/* Giant animated watermark number behind the card */}
       <motion.div
@@ -168,49 +184,24 @@ const AnimatedProjectCard = ({
           >
             {/* 1. Animated Rotating Conic Border Beam */}
             <div className="absolute -inset-[2px] rounded-3xl overflow-hidden p-[2px] -z-10 pointer-events-none">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
-                className="w-[250%] h-[250%] -top-[75%] -left-[75%] absolute bg-[conic-gradient(from_0deg,transparent_0_300deg,rgba(59,130,246,0.85)_340deg,rgba(147,51,234,0.85)_360deg)]"
+              <div
+                className={`w-[250%] h-[250%] -top-[75%] -left-[75%] absolute bg-[conic-gradient(from_0deg,transparent_0_300deg,rgba(59,130,246,0.85)_340deg,rgba(147,51,234,0.85)_360deg)] ${styles.beam}`}
               />
             </div>
 
             {/* 2. Pulsing Ambient Neon Aura */}
-            <motion.div
-              animate={{
-                scale: [1, 1.06, 1],
-                opacity: [0.25, 0.45, 0.25],
-              }}
-              transition={{
-                duration: 4.5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="absolute -inset-4 bg-gradient-to-r from-blue-600/30 via-indigo-500/25 to-purple-600/30 rounded-3xl blur-2xl -z-20"
+            <div
+              className={`absolute -inset-4 bg-gradient-to-r from-blue-600/30 via-indigo-500/25 to-purple-600/30 rounded-3xl blur-2xl -z-20 ${styles.aura}`}
             />
 
-            {/* 3. Main Project Showcase Window */}
-            <div className="relative aspect-[16/10] min-h-[260px] sm:min-h-[340px] md:min-h-[420px] w-full overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/90 shadow-[0_25px_60px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+            {/* 3. Main Project Showcase Window (opaque, so no backdrop blur) */}
+            <div className="relative aspect-[16/10] min-h-[260px] sm:min-h-[340px] md:min-h-[420px] w-full overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/90 shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
               {/* Interactive cursor spotlight */}
-              {spotlight.active && (
-                <div
-                  className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-30"
-                  style={{
-                    background: `radial-gradient(450px circle at ${spotlight.x}px ${spotlight.y}px, rgba(59, 130, 246, 0.22), transparent 80%)`,
-                  }}
-                />
-              )}
+              <div className={`pointer-events-none absolute -inset-px z-30 ${styles.spot} ${spotOn ? styles.spotOn : ''}`} />
 
               {/* Laser Scanning Line Animation */}
-              <motion.div
-                animate={{ y: ['-100%', '300%'] }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  repeatDelay: 2.5,
-                  ease: 'easeInOut',
-                }}
-                className="absolute inset-x-0 h-28 bg-gradient-to-b from-transparent via-blue-500/20 to-transparent pointer-events-none z-20"
+              <div
+                className={`absolute inset-x-0 h-28 bg-gradient-to-b from-transparent via-blue-500/20 to-transparent pointer-events-none z-20 ${styles.scan}`}
               />
 
               {/* Cyber aesthetic corner accents */}
@@ -236,7 +227,7 @@ const AnimatedProjectCard = ({
 
               {/* Top project index pill */}
               <div className="absolute top-4 left-4 z-20">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-neutral-950/85 text-blue-400 border border-blue-500/30 backdrop-blur-md shadow-lg flex items-center gap-1.5">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-neutral-950/85 text-blue-400 border border-blue-500/30 shadow-lg flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
                   PROJ 0{index + 1}
                 </span>
@@ -244,7 +235,7 @@ const AnimatedProjectCard = ({
 
               {/* Hover HUD banner */}
               <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-white/90 bg-black/70 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-white/90 bg-black/75 px-3 py-1 rounded-full border border-white/10">
                   Interactive 3D Preview
                 </span>
                 <span className="text-xs font-mono text-blue-400 flex items-center gap-1 drop-shadow">
@@ -254,17 +245,11 @@ const AnimatedProjectCard = ({
             </div>
 
             {/* 4. Floating Feature Metric Chip */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: index * 0.4,
-              }}
+            <div
+              style={{ animationDelay: `${index * 0.4}s` }}
               className={`absolute -bottom-4 ${
                 isOdd ? 'left-2 sm:-left-5' : 'right-2 sm:-right-5'
-              } bg-neutral-900/95 backdrop-blur-xl border ${badgeData.border} px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.8)] z-30 flex items-center gap-2 sm:gap-2.5 pointer-events-none max-w-[90%]`}
+              } bg-neutral-900/95 border ${badgeData.border} px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.8)] z-30 flex items-center gap-2 sm:gap-2.5 pointer-events-none max-w-[90%] ${styles.chip}`}
             >
               <div className={`p-1.5 rounded-lg ${badgeData.glow}`}>
                 {badgeData.icon}
@@ -272,7 +257,7 @@ const AnimatedProjectCard = ({
               <span className="text-xs font-mono text-white font-semibold">
                 {badgeData.text}
               </span>
-            </motion.div>
+            </div>
           </motion.div>
         </motion.div>
 
@@ -334,7 +319,7 @@ const AnimatedProjectCard = ({
               href={project.github}
               target={project.github.startsWith('http') ? '_blank' : undefined}
               rel={project.github.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="group/code flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/40 text-neutral-200 hover:text-white font-semibold text-sm transition-all duration-300 backdrop-blur-md hover:scale-[1.03]"
+              className="group/code flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/40 text-neutral-200 hover:text-white font-semibold text-sm transition-all duration-300 hover:scale-[1.03]"
             >
               <FaGithub className="text-base group-hover/code:rotate-12 transition-transform duration-300" />
               <span>Source Code</span>

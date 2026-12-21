@@ -1,0 +1,92 @@
+/*
+ * Ambient card motion as CSS keyframes (transform/opacity only), so it runs on the compositor
+ * with no per-frame JavaScript. Everything pauses while its card is off screen: the card's
+ * root carries data-live only while it is near the viewport.
+ */
+
+.beam {
+  animation: spBeam 9s linear infinite;
+}
+
+.aura {
+  animation: spAura 4.5s ease-in-out infinite;
+}
+
+.scan {
+  transform: translateY(-100%);
+  /* 4s sweep + 2.5s rest */
+  animation: spScan 6.5s ease-in-out infinite;
+}
+
+.chip {
+  animation: spChip 4s ease-in-out infinite;
+}
+
+.card:not([data-live]) .beam,
+.card:not([data-live]) .aura,
+.card:not([data-live]) .scan,
+.card:not([data-live]) .chip,
+.card:not([data-live]) :global(.animate-ping),
+.card:not([data-live]) :global(.animate-pulse) {
+  animation-play-state: paused;
+}
+
+/* cursor spotlight: position from CSS vars set on pointer move, no re-render */
+.spot {
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(450px circle at var(--sx, 50%) var(--sy, 50%), rgba(59, 130, 246, 0.22), transparent 80%);
+}
+
+.spotOn {
+  opacity: 1;
+}
+
+@keyframes spBeam {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spAura {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.45;
+  }
+}
+
+@keyframes spScan {
+  0% {
+    transform: translateY(-100%);
+  }
+  61.5% {
+    transform: translateY(300%);
+  }
+  100% {
+    transform: translateY(300%);
+  }
+}
+
+@keyframes spChip {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam,
+  .aura,
+  .scan,
+  .chip {
+    animation: none;
+  }
+}

@@ -43,17 +43,17 @@ export default function Hero() {
   }
 
   return (
-    <section ref={sectionRef} id="hero" className={`${styles.heroSection} relative`}>
+    <section ref={sectionRef} id="hero" data-pause-offscreen className={`${styles.heroSection} relative`}>
       {/* Animated WebGL Gradient Background */}
-      {showGradient ? (
+      {/* The tint stays underneath, so the hero never drops to flat black between light sweeps */}
+      <GradientFallback />
+      {showGradient && (
         <AnimatedGradient
           config={GRADIENT_CONFIG}
           noise={NOISE_CONFIG}
           style={{ zIndex: 0 }}
           className="opacity-75"
         />
-      ) : (
-        <GradientFallback />
       )}
       
       <div className={`container ${styles.heroContainer} relative z-20`}>
@@ -114,13 +114,11 @@ export default function Hero() {
         <span>Scroll Down</span>
       </div>
 
-      {/* Bottom Blur/Fade */}
+      {/* Bottom fade (no backdrop blur: it would re-blur the WebGL canvas every frame) */}
       <div 
         className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none z-[5]"
         style={{
           background: 'linear-gradient(to top, #0a0a0a 20%, transparent)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
           maskImage: 'linear-gradient(to top, black 10%, transparent)',
           WebkitMaskImage: 'linear-gradient(to top, black 10%, transparent)'
         }} 

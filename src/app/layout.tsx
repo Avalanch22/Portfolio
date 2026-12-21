@@ -3,6 +3,7 @@ import { Inter, Syncopate } from 'next/font/google'
 import Navbar from '@/components/Navbar/Navbar'
 import Footer from '@/components/Footer/Footer'
 import RouteWarmup from '@/components/RouteWarmup'
+import PauseOffscreen from '@/components/ui/pause-offscreen'
 import RouteTransitionCurtain, { type TransitionDestination } from '@/components/ui/route-transition-curtain'
 import { ALL_PROJECTS, projectPath } from '@/lib/projects-data'
 import './globals.css'
@@ -54,6 +55,7 @@ export default function RootLayout({
     <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body className={`${inter.variable} ${syncopate.variable}`}>
         <RouteWarmup routes={WARMUP_ROUTES} images={WARMUP_IMAGES} />
+        <PauseOffscreen />
         <RouteTransitionCurtain destinations={TRANSITION_DESTINATIONS} />
         <Navbar />
         {children}

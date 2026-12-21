@@ -417,11 +417,23 @@ export default function EducationHelixRibbon({
 
     // ---- per frame ----
     let cur = 0;
-    const shadeCache = new Float32Array(slices.length).fill(-1);
+    let drawnAt = -1;
+    // Only touch a style when its value changes: every write costs a style recalc, and most
+    // elements sit still on most frames.
+    const memo = new WeakMap<HTMLElement, Record<string, string>>();
+    const set = (el: HTMLElement, prop: string, v: string) => {
+      let m = memo.get(el);
+      if (!m) memo.set(el, (m = {}));
+      if (m[prop] === v) return;
+      m[prop] = v;
+      el.style.setProperty(prop, v);
+    };
     const draw = (force?: boolean) => {
       const p = cur;
       const { W, H } = L;
       if (!W) return;
+      if (!force && p === drawnAt) return;
+      drawnAt = p;
       const calm = reduced;
 
       // headline + chrome
@@ -431,18 +443,18 @@ export default function EducationHelixRibbon({
       const s = L.persp / (L.persp - z);
       const headOut = calm ? seg(p, PHASE.split[0], PHASE.split[1]) : 0;
       const setHead = (el: HTMLElement, dx: number) => {
-        el.style.transform = "translate3d(" + px(Number(el.dataset.x) + dx / s) + "," + px(Number(el.dataset.y)) + "," + px(z) + ")";
-        el.style.opacity = calm ? String(1 - headOut) : split >= 1 ? "0" : "1";
+        set(el, "transform", "translate3d(" + px(Number(el.dataset.x) + dx / s) + "," + px(Number(el.dataset.y)) + "," + px(z) + ")");
+        set(el, "opacity", calm ? (1 - headOut).toFixed(3) : split >= 1 ? "0" : "1");
       };
       setHead(l1, calm ? 0 : split * shift);
       setHead(port, calm ? 0 : split * shift);
       setHead(l2, calm ? 0 : -split * shift);
       const bioT = seg(p, PHASE.bio[0], PHASE.bio[1]);
-      foot.style.opacity = String(1 - bioT);
-      foot.style.transform = "translateY(" + px(bioT * 40) + ")";
+      set(foot, "opacity", (1 - bioT).toFixed(3));
+      set(foot, "transform", "translateY(" + px(bioT * 40) + ")");
       const cT = seg(p, PHASE.split[0], PHASE.split[0] + 0.05);
-      countEl.style.opacity = String(1 - cT);
-      countEl.style.transform = "translateX(" + px(-cT * 30) + ")";
+      set(countEl, "opacity", (1 - cT).toFixed(3));
+      set(countEl, "transform", "translateX(" + px(-cT * 30) + ")");
 
       // chapters: each line rises in (staggered), and lifts away as the next entry arrives
       const weight: number[] = [];
@@ -450,34 +462,40 @@ export default function EducationHelixRibbon({
         const w = chapterIn(p, e) * (1 - chapterOut(p, e));
         weight.push(w);
         const ls = lines[e];
-        chapters[e].style.visibility = w <= 0.001 && chapterIn(p, e, 0.06) <= 0.001 ? "hidden" : "visible";
-        for (let i = 0; i < ls.length; i++) {
-          const d = i * PHASE.stagger;
-          const tin = chapterIn(p, e, d);
-          const tout = chapterOut(p, e, d * 0.5);
-          const o = tin * (1 - tout);
-          ls[i].style.opacity = o.toFixed(3);
-          ls[i].style.transform = calm ? "" : "translate3d(0," + px((1 - tin) * 26 - tout * 18) + ",0)";
-          ls[i].style.filter = calm || o > 0.98 || o < 0.02 ? "" : "blur(" + ((1 - o) * 5).toFixed(2) + "px)";
+        const hidden = w <= 0.001 && chapterIn(p, e, 0.06) <= 0.001;
+        set(chapters[e], "visibility", hidden ? "hidden" : "visible");
+        if (!hidden || force) {
+          for (let i = 0; i < ls.length; i++) {
+            const d = i * PHASE.stagger;
+            const tin = chapterIn(p, e, d);
+            const tout = chapterOut(p, e, d * 0.5);
+            const o = tin * (1 - tout);
+            set(ls[i], "opacity", o.toFixed(3));
+            set(ls[i], "transform", calm ? "none" : "translate3d(0," + px((1 - tin) * 26 - tout * 18) + ",0)");
+            set(ls[i], "filter", calm || o > 0.98 || o < 0.02 ? "none" : "blur(" + ((1 - o) * 5).toFixed(1) + "px)");
+          }
         }
         // progress rail: earlier entries full, this one filling, later ones empty
         for (let k = 0; k < bars[e].length; k++) {
           const fill = clamp01((p - (c0 + k * span)) / span);
-          bars[e][k].style.transform = "scaleX(" + fill.toFixed(3) + ")";
+          set(bars[e][k], "transform", "scaleX(" + fill.toFixed(3) + ")");
         }
       }
-      shade.style.opacity = chapterIn(p, 0).toFixed(3);
+      set(shade, "opacity", chapterIn(p, 0).toFixed(3));
 
       // helix
       const enter = easeOut(seg(p, PHASE.enter[0], c0 + 0.02));
       if (enter <= 0) {
-        group.style.visibility = "hidden";
+        set(group, "visibility", "hidden");
         return;
       }
-      group.style.visibility = "visible";
+      set(group, "visibility", "visible");
       const rise = (1 - enter) * (H / 2 + L.ch * 1.6 - L.gy);
-      group.style.transform =
-        "translate3d(" + px(L.gx) + "," + px(L.gy + rise) + "," + px(-L.R) + ") rotateZ(" + HELIX.tiltZ + "deg) rotateX(" + HELIX.tiltX + "deg)";
+      set(
+        group,
+        "transform",
+        "translate3d(" + px(L.gx) + "," + px(L.gy + rise) + "," + px(-L.R) + ") rotateZ(" + HELIX.tiltZ + "deg) rotateX(" + HELIX.tiltX + "deg)"
+      );
       // calm: the ribbon holds on the chapter in view instead of turning
       let front = frontAt(p);
       if (calm) {
@@ -488,7 +506,7 @@ export default function EducationHelixRibbon({
       // the card at `front` faces the viewer; the screw advance keeps it at the centre height
       const phi = -(n - (front + PAD)) * L.dTheta;
       const screwY = -(L.pitch * phi) / (Math.PI * 2);
-      screw.style.transform = "rotateY(" + ((phi * 180) / Math.PI).toFixed(3) + "deg) translateY(" + px(screwY) + ")";
+      set(screw, "transform", "rotateY(" + ((phi * 180) / Math.PI).toFixed(3) + "deg) translateY(" + px(screwY) + ")");
       for (let k = 0; k < slices.length; k++) {
         const i = Math.floor(k / (2 * S));
         const j = Math.floor(k / 2) % S;
@@ -498,11 +516,9 @@ export default function EducationHelixRibbon({
         // darker round the back; the entry in focus lit, the others dimmed
         const depth = c >= 0.92 ? 1 : 0.4 + 0.6 * Math.max(0, c / 0.92);
         const lit = 0.38 + 0.62 * Math.max(weight[sliceEntry[k]], p < c0 ? 1 : 0);
-        const b = depth * lit;
-        if (force || Math.abs(b - shadeCache[k]) > 0.012) {
-          shadeCache[k] = b;
-          slices[k].style.filter = b >= 0.995 ? "" : "brightness(" + b.toFixed(3) + ")";
-        }
+        // in 1/40 steps: invisible banding, far fewer restyles while the ribbon turns
+        const b = Math.round(depth * lit * 40) / 40;
+        set(slices[k], "filter", b >= 1 ? "none" : "brightness(" + b + ")");
       }
     };
 
@@ -525,18 +541,24 @@ export default function EducationHelixRibbon({
         if (Math.abs(goal - cur) < 0.00003) cur = goal;
       }
       draw();
-      raf = onScreen ? requestAnimationFrame(tick) : 0;
+      // Sleep once settled (or off screen); the next scroll wakes it.
+      raf = onScreen && cur !== goal ? requestAnimationFrame(tick) : 0;
     };
-    // The loop sleeps while the section is off screen.
+    const wake = () => {
+      if (!onScreen || raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
     const io = new IntersectionObserver((es) => {
       onScreen = es[es.length - 1].isIntersecting;
-      if (onScreen && !raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
-      }
+      wake();
     });
     io.observe(root);
-    const ro = new ResizeObserver(() => layout());
+    window.addEventListener("scroll", wake, { passive: true });
+    const ro = new ResizeObserver(() => {
+      layout();
+      wake();
+    });
     ro.observe(stage);
     layout();
     cur = target();
@@ -545,6 +567,7 @@ export default function EducationHelixRibbon({
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", wake);
       ro.disconnect();
       io.disconnect();
     };
